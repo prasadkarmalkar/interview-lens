@@ -7,6 +7,9 @@
     "dev:web": "pnpm --filter web dev",
     "dev:api": "pnpm --filter api start:dev",
     "dev": "pnpm run dev:web & pnpm run dev:api",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f postgres",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
