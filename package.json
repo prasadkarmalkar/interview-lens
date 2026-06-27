@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api start:dev",
+    "dev": "pnpm run dev:web & pnpm run dev:api",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
