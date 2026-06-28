@@ -22,7 +22,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.8.0",
   "engineVersion": "3c6e192761c0362d496ed980de936e2f3cebcd3a",
   "activeProvider": "postgresql",
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Get a free hosted Postgres database in seconds: `npx create-db`\n\ngenerator client {\n  provider        = \"prisma-client\"\n  output          = \"../src/generated/prisma\"\n  moduleFormat    = \"cjs\"\n  previewFeatures = [\"postgresqlExtensions\"]\n}\n\ndatasource db {\n  provider   = \"postgresql\"\n  extensions = [vector]\n}\n",
+  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Get a free hosted Postgres database in seconds: `npx create-db`\n\ngenerator client {\n  provider        = \"prisma-client\"\n  output          = \"../src/generated/prisma\"\n  moduleFormat    = \"cjs\"\n  previewFeatures = [\"postgresqlExtensions\"]\n}\n\ndatasource db {\n  provider   = \"postgresql\"\n  extensions = [vector]\n}\n\nenum SessionStatus {\n  UPLOADING\n  ANALYZING\n  READY\n  INTERVIEWING\n  COMPLETED\n}\n\nenum DocumentType {\n  RESUME\n  JOB_DESCRIPTION\n}\n\nmodel Session {\n  id        String        @id @default(cuid())\n  status    SessionStatus @default(UPLOADING)\n  jobTitle  String?\n  createdAt DateTime      @default(now())\n  updatedAt DateTime      @updatedAt\n\n  documents Document[]\n}\n\nmodel Document {\n  id        String       @id @default(cuid())\n  sessionId String\n  type      DocumentType\n  fileName  String\n  rawText   String       @db.Text\n  createdAt DateTime     @default(now())\n\n  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)\n\n  @@index([sessionId])\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -34,10 +34,10 @@ const config: runtime.GetPrismaClientConfig = {
   }
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Session\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"SessionStatus\"},{\"name\":\"jobTitle\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"documents\",\"kind\":\"object\",\"type\":\"Document\",\"relationName\":\"DocumentToSession\"}],\"dbName\":null},\"Document\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"sessionId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"type\",\"kind\":\"enum\",\"type\":\"DocumentType\"},{\"name\":\"fileName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rawText\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"session\",\"kind\":\"object\",\"type\":\"Session\",\"relationName\":\"DocumentToSession\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
 config.parameterizationSchema = {
-  strings: JSON.parse("[]"),
-  graph: "AAAA"
+  strings: JSON.parse("[\"where\",\"orderBy\",\"cursor\",\"session\",\"documents\",\"_count\",\"Session.findUnique\",\"Session.findUniqueOrThrow\",\"Session.findFirst\",\"Session.findFirstOrThrow\",\"Session.findMany\",\"data\",\"Session.createOne\",\"Session.createMany\",\"Session.createManyAndReturn\",\"Session.updateOne\",\"Session.updateMany\",\"Session.updateManyAndReturn\",\"create\",\"update\",\"Session.upsertOne\",\"Session.deleteOne\",\"Session.deleteMany\",\"having\",\"_min\",\"_max\",\"Session.groupBy\",\"Session.aggregate\",\"Document.findUnique\",\"Document.findUniqueOrThrow\",\"Document.findFirst\",\"Document.findFirstOrThrow\",\"Document.findMany\",\"Document.createOne\",\"Document.createMany\",\"Document.createManyAndReturn\",\"Document.updateOne\",\"Document.updateMany\",\"Document.updateManyAndReturn\",\"Document.upsertOne\",\"Document.deleteOne\",\"Document.deleteMany\",\"Document.groupBy\",\"Document.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"sessionId\",\"DocumentType\",\"type\",\"fileName\",\"rawText\",\"createdAt\",\"equals\",\"in\",\"notIn\",\"lt\",\"lte\",\"gt\",\"gte\",\"not\",\"contains\",\"startsWith\",\"endsWith\",\"SessionStatus\",\"status\",\"jobTitle\",\"updatedAt\",\"every\",\"some\",\"none\",\"is\",\"isNot\",\"connectOrCreate\",\"upsert\",\"createMany\",\"set\",\"disconnect\",\"delete\",\"connect\",\"updateMany\",\"deleteMany\"]"),
+  graph: "dBIgCQQAAE0AICwAAEgAMC0AAAkAEC4AAEgAMC8BAAAAATVAAEwAIUIAAEpCIkMBAEsAIURAAEwAIQEAAAABACAKAwAAUAAgLAAATgAwLQAAAwAQLgAATgAwLwEASQAhMAEASQAhMgAATzIiMwEASQAhNAEASQAhNUAATAAhAQMAAG4AIAoDAABQACAsAABOADAtAAADABAuAABOADAvAQAAAAEwAQBJACEyAABPMiIzAQBJACE0AQBJACE1QABMACEDAAAAAwAgAQAABAAwAgAABQAgAQAAAAMAIAEAAAABACAJBAAATQAgLAAASAAwLQAACQAQLgAASAAwLwEASQAhNUAATAAhQgAASkIiQwEASwAhREAATAAhAgQAAG0AIEMAAFkAIAMAAAAJACABAAAKADACAAABACADAAAACQAgAQAACgAwAgAAAQAgAwAAAAkAIAEAAAoAMAIAAAEAIAYEAABsACAvAQAAAAE1QAAAAAFCAAAAQgJDAQAAAAFEQAAAAAEBCwAADgAgBS8BAAAAATVAAAAAAUIAAABCAkMBAAAAAURAAAAAAQELAAAQADABCwAAEAAwBgQAAF8AIC8BAFQAITVAAFYAIUIAAF1CIkMBAF4AIURAAFYAIQIAAAABACALAAATACAFLwEAVAAhNUAAVgAhQgAAXUIiQwEAXgAhREAAVgAhAgAAAAkAIAsAABUAIAIAAAAJACALAAAVACADAAAAAQAgEgAADgAgEwAAEwAgAQAAAAEAIAEAAAAJACAEBQAAWgAgGAAAXAAgGQAAWwAgQwAAWQAgCCwAAEAAMC0AABwAEC4AAEAAMC8BADYAITVAADgAIUIAAEFCIkMBAEIAIURAADgAIQMAAAAJACABAAAbADAXAAAcACADAAAACQAgAQAACgAwAgAAAQAgAQAAAAUAIAEAAAAFACADAAAAAwAgAQAABAAwAgAABQAgAwAAAAMAIAEAAAQAMAIAAAUAIAMAAAADACABAAAEADACAAAFACAHAwAAWAAgLwEAAAABMAEAAAABMgAAADICMwEAAAABNAEAAAABNUAAAAABAQsAACQAIAYvAQAAAAEwAQAAAAEyAAAAMgIzAQAAAAE0AQAAAAE1QAAAAAEBCwAAJgAwAQsAACYAMAcDAABXACAvAQBUACEwAQBUACEyAABVMiIzAQBUACE0AQBUACE1QABWACECAAAABQAgCwAAKQAgBi8BAFQAITABAFQAITIAAFUyIjMBAFQAITQBAFQAITVAAFYAIQIAAAADACALAAArACACAAAAAwAgCwAAKwAgAwAAAAUAIBIAACQAIBMAACkAIAEAAAAFACABAAAAAwAgAwUAAFEAIBgAAFMAIBkAAFIAIAksAAA1ADAtAAAyABAuAAA1ADAvAQA2ACEwAQA2ACEyAAA3MiIzAQA2ACE0AQA2ACE1QAA4ACEDAAAAAwAgAQAAMQAwFwAAMgAgAwAAAAMAIAEAAAQAMAIAAAUAIAksAAA1ADAtAAAyABAuAAA1ADAvAQA2ACEwAQA2ACEyAAA3MiIzAQA2ACE0AQA2ACE1QAA4ACEOBQAAOgAgGAAAPwAgGQAAPwAgNgEAAAABNwEAAAAEOAEAAAAEOQEAAAABOgEAAAABOwEAAAABPAEAAAABPQEAPgAhPgEAAAABPwEAAAABQAEAAAABBwUAADoAIBgAAD0AIBkAAD0AIDYAAAAyAjcAAAAyCDgAAAAyCD0AADwyIgsFAAA6ACAYAAA7ACAZAAA7ACA2QAAAAAE3QAAAAAQ4QAAAAAQ5QAAAAAE6QAAAAAE7QAAAAAE8QAAAAAE9QAA5ACELBQAAOgAgGAAAOwAgGQAAOwAgNkAAAAABN0AAAAAEOEAAAAAEOUAAAAABOkAAAAABO0AAAAABPEAAAAABPUAAOQAhCDYCAAAAATcCAAAABDgCAAAABDkCAAAAAToCAAAAATsCAAAAATwCAAAAAT0CADoAIQg2QAAAAAE3QAAAAAQ4QAAAAAQ5QAAAAAE6QAAAAAE7QAAAAAE8QAAAAAE9QAA7ACEHBQAAOgAgGAAAPQAgGQAAPQAgNgAAADICNwAAADIIOAAAADIIPQAAPDIiBDYAAAAyAjcAAAAyCDgAAAAyCD0AAD0yIg4FAAA6ACAYAAA_ACAZAAA_ACA2AQAAAAE3AQAAAAQ4AQAAAAQ5AQAAAAE6AQAAAAE7AQAAAAE8AQAAAAE9AQA-ACE-AQAAAAE_AQAAAAFAAQAAAAELNgEAAAABNwEAAAAEOAEAAAAEOQEAAAABOgEAAAABOwEAAAABPAEAAAABPQEAPwAhPgEAAAABPwEAAAABQAEAAAABCCwAAEAAMC0AABwAEC4AAEAAMC8BADYAITVAADgAIUIAAEFCIkMBAEIAIURAADgAIQcFAAA6ACAYAABHACAZAABHACA2AAAAQgI3AAAAQgg4AAAAQgg9AABGQiIOBQAARAAgGAAARQAgGQAARQAgNgEAAAABNwEAAAAFOAEAAAAFOQEAAAABOgEAAAABOwEAAAABPAEAAAABPQEAQwAhPgEAAAABPwEAAAABQAEAAAABDgUAAEQAIBgAAEUAIBkAAEUAIDYBAAAAATcBAAAABTgBAAAABTkBAAAAAToBAAAAATsBAAAAATwBAAAAAT0BAEMAIT4BAAAAAT8BAAAAAUABAAAAAQg2AgAAAAE3AgAAAAU4AgAAAAU5AgAAAAE6AgAAAAE7AgAAAAE8AgAAAAE9AgBEACELNgEAAAABNwEAAAAFOAEAAAAFOQEAAAABOgEAAAABOwEAAAABPAEAAAABPQEARQAhPgEAAAABPwEAAAABQAEAAAABBwUAADoAIBgAAEcAIBkAAEcAIDYAAABCAjcAAABCCDgAAABCCD0AAEZCIgQ2AAAAQgI3AAAAQgg4AAAAQgg9AABHQiIJBAAATQAgLAAASAAwLQAACQAQLgAASAAwLwEASQAhNUAATAAhQgAASkIiQwEASwAhREAATAAhCzYBAAAAATcBAAAABDgBAAAABDkBAAAAAToBAAAAATsBAAAAATwBAAAAAT0BAD8AIT4BAAAAAT8BAAAAAUABAAAAAQQ2AAAAQgI3AAAAQgg4AAAAQgg9AABHQiILNgEAAAABNwEAAAAFOAEAAAAFOQEAAAABOgEAAAABOwEAAAABPAEAAAABPQEARQAhPgEAAAABPwEAAAABQAEAAAABCDZAAAAAATdAAAAABDhAAAAABDlAAAAAATpAAAAAATtAAAAAATxAAAAAAT1AADsAIQNFAAADACBGAAADACBHAAADACAKAwAAUAAgLAAATgAwLQAAAwAQLgAATgAwLwEASQAhMAEASQAhMgAATzIiMwEASQAhNAEASQAhNUAATAAhBDYAAAAyAjcAAAAyCDgAAAAyCD0AAD0yIgsEAABNACAsAABIADAtAAAJABAuAABIADAvAQBJACE1QABMACFCAABKQiJDAQBLACFEQABMACFIAAAJACBJAAAJACAAAAABTQEAAAABAU0AAAAyAgFNQAAAAAEFEgAAcAAgEwAAcwAgSgAAcQAgSwAAcgAgUAAAAQAgAxIAAHAAIEoAAHEAIFAAAAEAIAAAAAABTQAAAEICAU0BAAAAAQsSAABgADATAABlADBKAABhADBLAABiADBMAABjACBNAABkADBOAABkADBPAABkADBQAABkADBRAABmADBSAABnADAFLwEAAAABMgAAADICMwEAAAABNAEAAAABNUAAAAABAgAAAAUAIBIAAGsAIAMAAAAFACASAABrACATAABqACABCwAAbwAwCgMAAFAAICwAAE4AMC0AAAMAEC4AAE4AMC8BAAAAATABAEkAITIAAE8yIjMBAEkAITQBAEkAITVAAEwAIQIAAAAFACALAABqACACAAAAaAAgCwAAaQAgCSwAAGcAMC0AAGgAEC4AAGcAMC8BAEkAITABAEkAITIAAE8yIjMBAEkAITQBAEkAITVAAEwAIQksAABnADAtAABoABAuAABnADAvAQBJACEwAQBJACEyAABPMiIzAQBJACE0AQBJACE1QABMACEFLwEAVAAhMgAAVTIiMwEAVAAhNAEAVAAhNUAAVgAhBS8BAFQAITIAAFUyIjMBAFQAITQBAFQAITVAAFYAIQUvAQAAAAEyAAAAMgIzAQAAAAE0AQAAAAE1QAAAAAEEEgAAYAAwSgAAYQAwTAAAYwAgUAAAZAAwAAIEAABtACBDAABZACAFLwEAAAABMgAAADICMwEAAAABNAEAAAABNUAAAAABBS8BAAAAATVAAAAAAUIAAABCAkMBAAAAAURAAAAAAQIAAAABACASAABwACADAAAACQAgEgAAcAAgEwAAdAAgBwAAAAkAIAsAAHQAIC8BAFQAITVAAFYAIUIAAF1CIkMBAF4AIURAAFYAIQUvAQBUACE1QABWACFCAABdQiJDAQBeACFEQABWACECBAYCBQADAQMAAQEEBwAAAAADBQAIGAAJGQAKAAAAAwUACBgACRkACgEDAAEBAwABAwUADxgAEBkAEQAAAAMFAA8YABAZABEGAgEHCAEICwEJDAEKDQEMDwENEQQOEgUPFAEQFgQRFwYUGAEVGQEWGgQaHQcbHgscHwIdIAIeIQIfIgIgIwIhJQIiJwQjKAwkKgIlLAQmLQ0nLgIoLwIpMAQqMw4rNBI"
 }
 
 async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Module> {
@@ -72,8 +72,8 @@ export interface PrismaClientConstructor {
    * const prisma = new PrismaClient({
    *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
    * })
-   * // Fetch zero or more Users
-   * const users = await prisma.user.findMany()
+   * // Fetch zero or more Sessions
+   * const sessions = await prisma.session.findMany()
    * ```
    * 
    * Read more in our [docs](https://pris.ly/d/client).
@@ -96,8 +96,8 @@ export interface PrismaClientConstructor {
  * const prisma = new PrismaClient({
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
- * // Fetch zero or more Users
- * const users = await prisma.user.findMany()
+ * // Fetch zero or more Sessions
+ * const sessions = await prisma.session.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -190,7 +190,25 @@ export interface PrismaClient<
     extArgs: ExtArgs
   }>>
 
-    
+      /**
+   * `prisma.session`: Exposes CRUD operations for the **Session** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Sessions
+    * const sessions = await prisma.session.findMany()
+    * ```
+    */
+  get session(): Prisma.SessionDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
+   * `prisma.document`: Exposes CRUD operations for the **Document** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Documents
+    * const documents = await prisma.document.findMany()
+    * ```
+    */
+  get document(): Prisma.DocumentDelegate<ExtArgs, { omit: OmitOpts }>;
 }
 
 export function getPrismaClientClass(): PrismaClientConstructor {

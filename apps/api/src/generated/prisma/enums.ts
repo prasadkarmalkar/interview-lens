@@ -9,7 +9,20 @@
 * 🟢 You can import this file directly.
 */
 
+export const SessionStatus = {
+  UPLOADING: 'UPLOADING',
+  ANALYZING: 'ANALYZING',
+  READY: 'READY',
+  INTERVIEWING: 'INTERVIEWING',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const DocumentType = {
+  RESUME: 'RESUME',
+  JOB_DESCRIPTION: 'JOB_DESCRIPTION'
+} as const
+
+export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType]
