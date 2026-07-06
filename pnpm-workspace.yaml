@@ -1,5 +1,7 @@
 packages:
   - 'apps/*'
+overrides:
+  '@hookform/resolvers>zod': '^4.4.3'
 allowBuilds:
   '@prisma/engines': true
   prisma: true
