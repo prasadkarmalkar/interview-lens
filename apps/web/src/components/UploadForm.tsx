@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { UploadForm as UploadFormSchema } from '@/schema/UploadForm';
 import z from 'zod';
@@ -19,12 +19,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { cn } from '@/lib/utils';
 import { FileText, Upload, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useUploadFilesMutation } from '@/lib/redux/services/apiSlice';
+import { useDispatch } from 'react-redux';
+import { setSessionId } from '@/lib/redux/services/sessionSlice';
 
 const UploadForm = () => {
   type UploadFormType = z.infer<typeof UploadFormSchema>
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [ uploadFiles, { isLoading: isSubmitting, error } ] = useUploadFilesMutation();
+  const dispatch = useDispatch();
 
   const router = useRouter();
 
@@ -41,26 +44,17 @@ const UploadForm = () => {
 
   const onSubmit: SubmitHandler<UploadFormType> = async (data: UploadFormType) => {
     try {
-      setIsSubmitting(true);
       const formData = new FormData();
       formData.append('jobDescription', data.jobDescription);
       formData.append('resume', data.resume);
-      const res = await fetch(process.env.NEXT_PUBLIC_API_URL + '/upload', {
-        method: 'POST',
-        body: formData
-      });
-      if (! res.ok ) {
-        console.log('Error response from server:', res);
-        setServerError('Something went wrong! Please try again.');
+      const res = await uploadFiles(formData).unwrap();
+      if ( !res.sessionId ) {
         return;
       }
-      const result = await res.json();
-      router.push('session/' + result.sessionId);
+      dispatch(setSessionId(res.sessionId))
+      router.push('session/' + res.sessionId);
     } catch(er) {
       console.log(er);
-      setServerError('Something went wrong! Please try again.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -149,7 +143,7 @@ const UploadForm = () => {
               )}
             />
           </FieldGroup>
-          {serverError && (<p className='text-sm text-destructive'>{serverError}</p>)}
+          {error && (<p className='text-sm text-destructive'>Something went wrong! Please try again.</p>)}
         </CardContent>
         <CardFooter className='mt-5'>
           <Button type="submit" className="w-full" disabled={isSubmitting}>
