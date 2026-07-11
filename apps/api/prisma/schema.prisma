@@ -57,6 +57,7 @@ model Chunk {
   documentId String
   content String @db.Text
   chunkIndex Int
+  embedding Unsupported("vector(384)")?
 
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
 

@@ -5,6 +5,7 @@ import { MulterModule } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { DocumentService } from './document.service';
 import { ChunkingService } from './chunking.service';
+import { EmbeddingService } from './embedding.service';
 
 @Module({
   imports: [
@@ -16,6 +17,11 @@ import { ChunkingService } from './chunking.service';
     }),
   ],
   controllers: [UploadController],
-  providers: [UploadService, DocumentService, ChunkingService],
+  providers: [
+    UploadService,
+    DocumentService,
+    ChunkingService,
+    EmbeddingService,
+  ],
 })
 export class UploadModule {}

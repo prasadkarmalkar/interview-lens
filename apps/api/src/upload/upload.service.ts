@@ -3,13 +3,15 @@ import { DocumentType, SessionStatus } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { DocumentService } from './document.service';
 import { ChunkingService } from './chunking.service';
+import { EmbeddingService } from './embedding.service';
 
 @Injectable()
 export class UploadService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly documentService: DocumentService,
-    private readonly chunkingService: ChunkingService
+    private readonly chunkingService: ChunkingService,
+    private readonly embeddingService: EmbeddingService,
   ) {}
 
   async createSession(jobDescription: string, resumeFile: Express.Multer.File) {
@@ -53,6 +55,20 @@ export class UploadService {
         chunkIndex: index,
       })),
     });
+
+    const createdChunks = await this.prisma.chunk.findMany({
+      where: { documentId },
+    });
+
+    // Generated one at a time; parallelizing is a later optimization.
+    for (const chunk of createdChunks) {
+      const embedding = await this.embeddingService.getEmbeddings(
+        chunk.content,
+      );
+      const vectorString = JSON.stringify(embedding);
+      await this.prisma
+        .$executeRaw`UPDATE "Chunk" SET embedding = ${vectorString}::vector WHERE id = ${chunk.id}`;
+    }
 
     return {
       sessionId: session.id,
