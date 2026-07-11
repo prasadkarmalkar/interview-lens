@@ -49,3 +49,8 @@ export type Session = Prisma.SessionModel
  * 
  */
 export type Document = Prisma.DocumentModel
+/**
+ * Model Chunk
+ * 
+ */
+export type Chunk = Prisma.ChunkModel

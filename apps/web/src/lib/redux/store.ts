@@ -5,7 +5,7 @@ import { sessionSlice } from "./services/sessionSlice";
 export const store = configureStore({
   reducer: {
     [baseApi.reducerPath]: baseApi.reducer,
-    'session': sessionSlice.reducer
+    [sessionSlice.name]: sessionSlice.reducer
   },
   // Adding the api middleware enables caching, invalidation, polling,
   // and other useful features of `rtk-query`.

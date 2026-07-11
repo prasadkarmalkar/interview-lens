@@ -2,12 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { DocumentType, SessionStatus } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { DocumentService } from './document.service';
+import { ChunkingService } from './chunking.service';
 
 @Injectable()
 export class UploadService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly documentService: DocumentService,
+    private readonly chunkingService: ChunkingService
   ) {}
 
   async createSession(jobDescription: string, resumeFile: Express.Multer.File) {
@@ -34,6 +36,22 @@ export class UploadService {
         },
       },
       include: { documents: true },
+    });
+
+    const documentId = session.documents.find(
+      (doc) => doc.type === DocumentType.RESUME,
+    )?.id;
+    if (!documentId) {
+      throw new Error('Resume document not found in session.');
+    }
+
+    const chunks = this.chunkingService.chunkString(cleanResume, 200, 50);
+    await this.prisma.chunk.createMany({
+      data: chunks.map((chunk, index) => ({
+        content: chunk,
+        documentId: documentId,
+        chunkIndex: index,
+      })),
     });
 
     return {
