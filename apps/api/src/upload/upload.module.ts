@@ -23,5 +23,6 @@ import { EmbeddingService } from './embedding.service';
     ChunkingService,
     EmbeddingService,
   ],
+  exports: [EmbeddingService], // Export EmbeddingService for use in other modules
 })
 export class UploadModule {}
