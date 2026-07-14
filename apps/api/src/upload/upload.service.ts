@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { DocumentType, SessionStatus } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { DocumentService } from './document.service';
@@ -44,7 +44,9 @@ export class UploadService {
       (doc) => doc.type === DocumentType.RESUME,
     )?.id;
     if (!documentId) {
-      throw new Error('Resume document not found in session.');
+      throw new InternalServerErrorException(
+        'Resume document not found in session.',
+      );
     }
 
     const chunks = this.chunkingService.chunkString(cleanResume, 200, 50);

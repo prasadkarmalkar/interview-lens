@@ -5,6 +5,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UploadModule } from './upload/upload.module';
 import { GeminiModule } from './gemini/gemini.module';
 import { ConfigModule } from '@nestjs/config';
+import { QuestionsModule } from './questions/questions.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { ConfigModule } from '@nestjs/config';
     PrismaModule,
     UploadModule,
     GeminiModule,
+    QuestionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
