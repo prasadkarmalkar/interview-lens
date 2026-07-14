@@ -3,6 +3,7 @@ packages:
 overrides:
   '@hookform/resolvers>zod': '^4.4.3'
 allowBuilds:
+  '@google/genai': set this to true or false
   '@prisma/engines': true
   prisma: true
   protobufjs: true

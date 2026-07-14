@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { DocumentType, SessionStatus } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { DocumentService } from './document.service';
-import { ChunkingService } from './chunking.service';
-import { EmbeddingService } from './embedding.service';
+import { ChunkingService } from '../embedding/chunking.service';
+import { EmbeddingService } from '../embedding/embedding.service';
 
 @Injectable()
 export class UploadService {

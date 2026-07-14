@@ -4,9 +4,8 @@ import { UploadService } from './upload.service';
 import { MulterModule } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { DocumentService } from './document.service';
-import { ChunkingService } from './chunking.service';
-import { EmbeddingService } from './embedding.service';
-
+import { EmbeddingService } from 'src/embedding/embedding.service';
+import { ChunkingService } from 'src/embedding/chunking.service';
 @Module({
   imports: [
     MulterModule.register({
@@ -15,14 +14,10 @@ import { EmbeddingService } from './embedding.service';
         fileSize: 5 * 1024 * 1024, // 5MB
       },
     }),
+    EmbeddingService,
+    ChunkingService,
   ],
   controllers: [UploadController],
-  providers: [
-    UploadService,
-    DocumentService,
-    ChunkingService,
-    EmbeddingService,
-  ],
-  exports: [EmbeddingService], // Export EmbeddingService for use in other modules
+  providers: [UploadService, DocumentService],
 })
 export class UploadModule {}
