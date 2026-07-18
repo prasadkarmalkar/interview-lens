@@ -28,6 +28,18 @@ enum DocumentType {
   JOB_DESCRIPTION
 }
 
+enum QuestionCategory {
+  TECHNICAL
+  BEHAVIORAL
+  ROLE_SPECIFIC
+}
+
+enum QuestionDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
 model Session {
   id String @id @default(cuid())
   status SessionStatus @default(UPLOADING)
@@ -36,6 +48,7 @@ model Session {
   updatedAt DateTime @updatedAt
 
   documents Document[]
+  questions Question[]
 }
 
 model Document {
@@ -62,4 +75,17 @@ model Chunk {
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@index([documentId])
+}
+
+model Question {
+  id String @id @default(cuid())
+  sessionId String
+  text String @db.Text
+  category QuestionCategory
+  difficulty QuestionDifficulty
+  createdAt DateTime @default(now())
+  orderIndex Int
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  @@index([sessionId])
 }

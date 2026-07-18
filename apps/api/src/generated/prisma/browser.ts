@@ -32,3 +32,8 @@ export type Document = Prisma.DocumentModel
  * 
  */
 export type Chunk = Prisma.ChunkModel
+/**
+ * Model Question
+ * 
+ */
+export type Question = Prisma.QuestionModel

@@ -1,4 +1,10 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { EmbeddingService } from 'src/embedding/embedding.service';
 import { GeminiService } from 'src/gemini/gemini.service';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -26,9 +32,7 @@ export class QuestionsService {
     });
 
     if (!session) {
-      throw new InternalServerErrorException(
-        `Session with ID ${sessionId} not found.`,
-      );
+      throw new NotFoundException(`Session with ID ${sessionId} not found.`);
     }
 
     const resumeDocument = session.documents.find(
@@ -40,7 +44,7 @@ export class QuestionsService {
     );
 
     if (!jobDescription || !resumeDocument) {
-      throw new InternalServerErrorException(
+      throw new BadRequestException(
         `One or more required documents not found for session ID ${sessionId}.`,
       );
     }
@@ -145,10 +149,63 @@ export class QuestionsService {
   async buildInterviewQuestions(
     sessionId: string,
   ): Promise<GeneratedQuestion[]> {
+    const existingQuestionsCount = await this.prisma.question.count({
+      where: { sessionId },
+    });
+
+    if (existingQuestionsCount > 0) {
+      throw new ConflictException(
+        `Questions have already been generated for session ID ${sessionId}.`,
+      );
+    }
+
     const { chunks, jobDescription } =
       await this.getRelavantResumeChunks(sessionId);
     const gapAnalysis = await this.getGapAnalysis(jobDescription, chunks);
     const questions = await this.getQuestions(gapAnalysis, jobDescription);
+
+    await this.prisma.$transaction([
+      this.prisma.question.createMany({
+        data: questions.map((q, index) => ({
+          text: q.question,
+          sessionId,
+          category: q.category,
+          difficulty: q.difficulty,
+          orderIndex: index,
+        })),
+      }),
+      this.prisma.session.update({
+        where: {
+          id: sessionId,
+        },
+        data: {
+          status: 'READY',
+        },
+      }),
+    ]);
     return questions;
+  }
+
+  async getQuestionsBySessionId(
+    sessionId: string,
+  ): Promise<GeneratedQuestion[]> {
+    const session = await this.prisma.session.findUnique({
+      where: { id: sessionId },
+    });
+
+    if (!session) {
+      throw new NotFoundException(`Session with ID ${sessionId} not found.`);
+    }
+
+    const questions = await this.prisma.question.findMany({
+      where: { sessionId },
+      orderBy: { orderIndex: 'asc' },
+    });
+
+    return questions.map((q) => ({
+      question: q.text,
+      category: q.category,
+      difficulty: q.difficulty,
+    }));
   }
 }
