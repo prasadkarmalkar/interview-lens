@@ -74,6 +74,12 @@ export const interviewSlice = createSlice({
             }
             persistState(state);
         },
+        previousQuestion: (state) => {
+            if (state.currentIndex > 0) {
+                state.currentIndex -= 1;
+            }
+            persistState(state);
+        },
         finishInterview: (state) => {
             state.status = interviewStatus.finished;
             persistState(state);
@@ -85,13 +91,17 @@ export const interviewSlice = createSlice({
     },
 });
 
-export const { startInterview, answerQuestion, nextQuestion, finishInterview, resetInterview } = interviewSlice.actions;
+export const { startInterview, answerQuestion, nextQuestion, previousQuestion, finishInterview, resetInterview } = interviewSlice.actions;
 export { interviewStatus };
 
 export const selectCurrentQuestion = (state: RootState) =>
     state.interview.questions[state.interview.currentIndex];
 
 export const selectQuestionCount = (state: RootState) => state.interview.questions.length;
+
+export const selectCurrentIndex = (state: RootState) => state.interview.currentIndex;
+
+export const selectInterviewStatus = (state: RootState) => state.interview.status;
 
 export const selectCurrentAnswer = (state: RootState) =>
     state.interview.answers[state.interview.currentIndex] ?? '';

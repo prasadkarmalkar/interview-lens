@@ -1,31 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
-import type { Question, QuestionCategory, QuestionDifficulty } from '@/types/question';
+import { categoryLabels, DifficultyBadge } from '@/components/QuestionBadges';
+import type { Question, QuestionCategory } from '@/types/question';
 
 const CATEGORY_ORDER: QuestionCategory[] = ['TECHNICAL', 'BEHAVIORAL', 'ROLE_SPECIFIC'];
-
-const categoryLabels: Record<QuestionCategory, string> = {
-  TECHNICAL: 'Technical',
-  BEHAVIORAL: 'Behavioral',
-  ROLE_SPECIFIC: 'Role-specific',
-};
-
-const difficultyStyles: Record<QuestionDifficulty, string> = {
-  EASY: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300',
-  MEDIUM: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300',
-  HARD: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
-};
-
-const DifficultyBadge = ({ difficulty }: { difficulty: QuestionDifficulty }) => (
-  <span
-    className={cn(
-      'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize',
-      difficultyStyles[difficulty],
-    )}
-  >
-    {difficulty.toLowerCase()}
-  </span>
-);
 
 const groupByCategory = (questions: Question[]) =>
   questions.reduce<Partial<Record<QuestionCategory, Question[]>>>((groups, question) => {
