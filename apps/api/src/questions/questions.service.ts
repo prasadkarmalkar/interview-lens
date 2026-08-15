@@ -9,6 +9,8 @@ import { EmbeddingService } from 'src/embedding/embedding.service';
 import { GeminiService } from 'src/gemini/gemini.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
+  AnswerEvaluation,
+  AnswerEvaluationInput,
   GapAnalysisResponse,
   GeneratedQuestion,
   PersistedQuestion,
@@ -231,5 +233,134 @@ export class QuestionsService {
         }),
       ),
     );
+  }
+
+  async getBatchAnswerEvaluations(
+    items: AnswerEvaluationInput[],
+    jobDescription: string,
+  ): Promise<AnswerEvaluation[]> {
+    const evaluationPrompt = `
+      # You are an expert career coach.
+      ## Evaluate each of the following ${items.length} interview question-and-answer pairs in the context of the provided job description. For each pair, provide a score out of 10, feedback on what went well, areas for improvement, and a sample answer that would be considered ideal.
+
+      ## Job Description:
+      ${jobDescription}
+
+      ## Question-Answer Pairs:
+      ${items
+        .map(
+          (item, index) => `
+      ### Q${index + 1}
+      Question: ${item.question}
+      User Answer: ${item.answerText}`,
+        )
+        .join('\n')}
+
+      # Strictly provide the output as a single valid JSON array with exactly ${items.length} objects, one per question-answer pair above, in the SAME ORDER (the object at array index 0 corresponds to Q1, index 1 to Q2, and so on). Do not include the question text or any identifier in each object — rely only on array order. Each object must have this structure:
+      {
+        "score": number,
+        "whatWentWell": "Feedback on what went well",
+        "improvements": "Feedback on areas for improvement",
+        "sampleAnswer": "An ideal sample answer"
+      }
+      Do not include any additional text or explanation outside the JSON array.
+    `;
+
+    const evaluationResponse =
+      await this.geminiService.generate(evaluationPrompt);
+
+    const cleanedEvaluationResponse = evaluationResponse
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/```\s*$/, '')
+      .trim();
+
+    let evaluations: unknown;
+    try {
+      evaluations = JSON.parse(cleanedEvaluationResponse);
+    } catch {
+      throw new InternalServerErrorException(
+        `Failed to parse answer evaluation response: ${evaluationResponse}.`,
+      );
+    }
+
+    if (!Array.isArray(evaluations) || evaluations.length !== items.length) {
+      throw new InternalServerErrorException(
+        `Expected ${items.length} answer evaluations but received ${
+          Array.isArray(evaluations)
+            ? evaluations.length
+            : 'a non-array response'
+        }: ${evaluationResponse}.`,
+      );
+    }
+
+    return evaluations as AnswerEvaluation[];
+  }
+
+  async evaluateAnswers(sessionId: string): Promise<
+    {
+      questionId: string;
+      score: number;
+      whatWentWell: string;
+      improvements: string;
+      sampleAnswer: string;
+    }[]
+  > {
+    const session = await this.prisma.session.findUnique({
+      where: { id: sessionId },
+      include: { documents: true, questions: true },
+    });
+
+    if (!session) {
+      throw new NotFoundException(`Session with ID ${sessionId} not found.`);
+    }
+
+    const jobDescriptionDoc = session.documents.find(
+      (doc) => doc.type === 'JOB_DESCRIPTION',
+    );
+
+    if (!jobDescriptionDoc) {
+      throw new BadRequestException(
+        `Job description document not found for session ID ${sessionId}.`,
+      );
+    }
+
+    const jobDescription = jobDescriptionDoc.rawText;
+
+    const answeredQuestions = session.questions.filter(
+      (q): q is typeof q & { answerText: string } => !!q.answerText,
+    );
+
+    if (answeredQuestions.length === 0) {
+      return [];
+    }
+
+    const evaluations = await this.getBatchAnswerEvaluations(
+      answeredQuestions.map((q) => ({
+        question: q.text,
+        answerText: q.answerText,
+      })),
+      jobDescription,
+    );
+
+    const validEvaluations = answeredQuestions.map((question, index) => ({
+      questionId: question.id,
+      ...evaluations[index],
+    }));
+
+    await this.prisma.$transaction(
+      validEvaluations.map((evalResult) =>
+        this.prisma.question.update({
+          where: { id: evalResult.questionId, sessionId },
+          data: {
+            score: evalResult.score,
+            whatWentWell: evalResult.whatWentWell,
+            improvements: evalResult.improvements,
+            sampleAnswer: evalResult.sampleAnswer,
+          },
+        }),
+      ),
+    );
+
+    return validEvaluations;
   }
 }

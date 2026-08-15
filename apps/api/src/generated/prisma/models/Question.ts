@@ -28,10 +28,12 @@ export type AggregateQuestion = {
 
 export type QuestionAvgAggregateOutputType = {
   orderIndex: number | null
+  score: number | null
 }
 
 export type QuestionSumAggregateOutputType = {
   orderIndex: number | null
+  score: number | null
 }
 
 export type QuestionMinAggregateOutputType = {
@@ -43,6 +45,10 @@ export type QuestionMinAggregateOutputType = {
   createdAt: Date | null
   orderIndex: number | null
   answerText: string | null
+  score: number | null
+  whatWentWell: string | null
+  improvements: string | null
+  sampleAnswer: string | null
 }
 
 export type QuestionMaxAggregateOutputType = {
@@ -54,6 +60,10 @@ export type QuestionMaxAggregateOutputType = {
   createdAt: Date | null
   orderIndex: number | null
   answerText: string | null
+  score: number | null
+  whatWentWell: string | null
+  improvements: string | null
+  sampleAnswer: string | null
 }
 
 export type QuestionCountAggregateOutputType = {
@@ -65,16 +75,22 @@ export type QuestionCountAggregateOutputType = {
   createdAt: number
   orderIndex: number
   answerText: number
+  score: number
+  whatWentWell: number
+  improvements: number
+  sampleAnswer: number
   _all: number
 }
 
 
 export type QuestionAvgAggregateInputType = {
   orderIndex?: true
+  score?: true
 }
 
 export type QuestionSumAggregateInputType = {
   orderIndex?: true
+  score?: true
 }
 
 export type QuestionMinAggregateInputType = {
@@ -86,6 +102,10 @@ export type QuestionMinAggregateInputType = {
   createdAt?: true
   orderIndex?: true
   answerText?: true
+  score?: true
+  whatWentWell?: true
+  improvements?: true
+  sampleAnswer?: true
 }
 
 export type QuestionMaxAggregateInputType = {
@@ -97,6 +117,10 @@ export type QuestionMaxAggregateInputType = {
   createdAt?: true
   orderIndex?: true
   answerText?: true
+  score?: true
+  whatWentWell?: true
+  improvements?: true
+  sampleAnswer?: true
 }
 
 export type QuestionCountAggregateInputType = {
@@ -108,6 +132,10 @@ export type QuestionCountAggregateInputType = {
   createdAt?: true
   orderIndex?: true
   answerText?: true
+  score?: true
+  whatWentWell?: true
+  improvements?: true
+  sampleAnswer?: true
   _all?: true
 }
 
@@ -206,6 +234,10 @@ export type QuestionGroupByOutputType = {
   createdAt: Date
   orderIndex: number
   answerText: string | null
+  score: number | null
+  whatWentWell: string | null
+  improvements: string | null
+  sampleAnswer: string | null
   _count: QuestionCountAggregateOutputType | null
   _avg: QuestionAvgAggregateOutputType | null
   _sum: QuestionSumAggregateOutputType | null
@@ -240,6 +272,10 @@ export type QuestionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   orderIndex?: Prisma.IntFilter<"Question"> | number
   answerText?: Prisma.StringNullableFilter<"Question"> | string | null
+  score?: Prisma.IntNullableFilter<"Question"> | number | null
+  whatWentWell?: Prisma.StringNullableFilter<"Question"> | string | null
+  improvements?: Prisma.StringNullableFilter<"Question"> | string | null
+  sampleAnswer?: Prisma.StringNullableFilter<"Question"> | string | null
   session?: Prisma.XOR<Prisma.SessionScalarRelationFilter, Prisma.SessionWhereInput>
 }
 
@@ -252,6 +288,10 @@ export type QuestionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
   answerText?: Prisma.SortOrderInput | Prisma.SortOrder
+  score?: Prisma.SortOrderInput | Prisma.SortOrder
+  whatWentWell?: Prisma.SortOrderInput | Prisma.SortOrder
+  improvements?: Prisma.SortOrderInput | Prisma.SortOrder
+  sampleAnswer?: Prisma.SortOrderInput | Prisma.SortOrder
   session?: Prisma.SessionOrderByWithRelationInput
 }
 
@@ -267,6 +307,10 @@ export type QuestionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   orderIndex?: Prisma.IntFilter<"Question"> | number
   answerText?: Prisma.StringNullableFilter<"Question"> | string | null
+  score?: Prisma.IntNullableFilter<"Question"> | number | null
+  whatWentWell?: Prisma.StringNullableFilter<"Question"> | string | null
+  improvements?: Prisma.StringNullableFilter<"Question"> | string | null
+  sampleAnswer?: Prisma.StringNullableFilter<"Question"> | string | null
   session?: Prisma.XOR<Prisma.SessionScalarRelationFilter, Prisma.SessionWhereInput>
 }, "id">
 
@@ -279,6 +323,10 @@ export type QuestionOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
   answerText?: Prisma.SortOrderInput | Prisma.SortOrder
+  score?: Prisma.SortOrderInput | Prisma.SortOrder
+  whatWentWell?: Prisma.SortOrderInput | Prisma.SortOrder
+  improvements?: Prisma.SortOrderInput | Prisma.SortOrder
+  sampleAnswer?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.QuestionCountOrderByAggregateInput
   _avg?: Prisma.QuestionAvgOrderByAggregateInput
   _max?: Prisma.QuestionMaxOrderByAggregateInput
@@ -298,6 +346,10 @@ export type QuestionScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Question"> | Date | string
   orderIndex?: Prisma.IntWithAggregatesFilter<"Question"> | number
   answerText?: Prisma.StringNullableWithAggregatesFilter<"Question"> | string | null
+  score?: Prisma.IntNullableWithAggregatesFilter<"Question"> | number | null
+  whatWentWell?: Prisma.StringNullableWithAggregatesFilter<"Question"> | string | null
+  improvements?: Prisma.StringNullableWithAggregatesFilter<"Question"> | string | null
+  sampleAnswer?: Prisma.StringNullableWithAggregatesFilter<"Question"> | string | null
 }
 
 export type QuestionCreateInput = {
@@ -308,6 +360,10 @@ export type QuestionCreateInput = {
   createdAt?: Date | string
   orderIndex: number
   answerText?: string | null
+  score?: number | null
+  whatWentWell?: string | null
+  improvements?: string | null
+  sampleAnswer?: string | null
   session: Prisma.SessionCreateNestedOneWithoutQuestionsInput
 }
 
@@ -320,6 +376,10 @@ export type QuestionUncheckedCreateInput = {
   createdAt?: Date | string
   orderIndex: number
   answerText?: string | null
+  score?: number | null
+  whatWentWell?: string | null
+  improvements?: string | null
+  sampleAnswer?: string | null
 }
 
 export type QuestionUpdateInput = {
@@ -330,6 +390,10 @@ export type QuestionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
   answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  whatWentWell?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  improvements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sampleAnswer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   session?: Prisma.SessionUpdateOneRequiredWithoutQuestionsNestedInput
 }
 
@@ -342,6 +406,10 @@ export type QuestionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
   answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  whatWentWell?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  improvements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sampleAnswer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionCreateManyInput = {
@@ -353,6 +421,10 @@ export type QuestionCreateManyInput = {
   createdAt?: Date | string
   orderIndex: number
   answerText?: string | null
+  score?: number | null
+  whatWentWell?: string | null
+  improvements?: string | null
+  sampleAnswer?: string | null
 }
 
 export type QuestionUpdateManyMutationInput = {
@@ -363,6 +435,10 @@ export type QuestionUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
   answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  whatWentWell?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  improvements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sampleAnswer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionUncheckedUpdateManyInput = {
@@ -374,6 +450,10 @@ export type QuestionUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
   answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  whatWentWell?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  improvements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sampleAnswer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionListRelationFilter = {
@@ -395,10 +475,15 @@ export type QuestionCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
   answerText?: Prisma.SortOrder
+  score?: Prisma.SortOrder
+  whatWentWell?: Prisma.SortOrder
+  improvements?: Prisma.SortOrder
+  sampleAnswer?: Prisma.SortOrder
 }
 
 export type QuestionAvgOrderByAggregateInput = {
   orderIndex?: Prisma.SortOrder
+  score?: Prisma.SortOrder
 }
 
 export type QuestionMaxOrderByAggregateInput = {
@@ -410,6 +495,10 @@ export type QuestionMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
   answerText?: Prisma.SortOrder
+  score?: Prisma.SortOrder
+  whatWentWell?: Prisma.SortOrder
+  improvements?: Prisma.SortOrder
+  sampleAnswer?: Prisma.SortOrder
 }
 
 export type QuestionMinOrderByAggregateInput = {
@@ -421,10 +510,15 @@ export type QuestionMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
   answerText?: Prisma.SortOrder
+  score?: Prisma.SortOrder
+  whatWentWell?: Prisma.SortOrder
+  improvements?: Prisma.SortOrder
+  sampleAnswer?: Prisma.SortOrder
 }
 
 export type QuestionSumOrderByAggregateInput = {
   orderIndex?: Prisma.SortOrder
+  score?: Prisma.SortOrder
 }
 
 export type QuestionCreateNestedManyWithoutSessionInput = {
@@ -477,6 +571,14 @@ export type EnumQuestionDifficultyFieldUpdateOperationsInput = {
   set?: $Enums.QuestionDifficulty
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type QuestionCreateWithoutSessionInput = {
   id?: string
   text: string
@@ -485,6 +587,10 @@ export type QuestionCreateWithoutSessionInput = {
   createdAt?: Date | string
   orderIndex: number
   answerText?: string | null
+  score?: number | null
+  whatWentWell?: string | null
+  improvements?: string | null
+  sampleAnswer?: string | null
 }
 
 export type QuestionUncheckedCreateWithoutSessionInput = {
@@ -495,6 +601,10 @@ export type QuestionUncheckedCreateWithoutSessionInput = {
   createdAt?: Date | string
   orderIndex: number
   answerText?: string | null
+  score?: number | null
+  whatWentWell?: string | null
+  improvements?: string | null
+  sampleAnswer?: string | null
 }
 
 export type QuestionCreateOrConnectWithoutSessionInput = {
@@ -535,6 +645,10 @@ export type QuestionScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   orderIndex?: Prisma.IntFilter<"Question"> | number
   answerText?: Prisma.StringNullableFilter<"Question"> | string | null
+  score?: Prisma.IntNullableFilter<"Question"> | number | null
+  whatWentWell?: Prisma.StringNullableFilter<"Question"> | string | null
+  improvements?: Prisma.StringNullableFilter<"Question"> | string | null
+  sampleAnswer?: Prisma.StringNullableFilter<"Question"> | string | null
 }
 
 export type QuestionCreateManySessionInput = {
@@ -545,6 +659,10 @@ export type QuestionCreateManySessionInput = {
   createdAt?: Date | string
   orderIndex: number
   answerText?: string | null
+  score?: number | null
+  whatWentWell?: string | null
+  improvements?: string | null
+  sampleAnswer?: string | null
 }
 
 export type QuestionUpdateWithoutSessionInput = {
@@ -555,6 +673,10 @@ export type QuestionUpdateWithoutSessionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
   answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  whatWentWell?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  improvements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sampleAnswer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionUncheckedUpdateWithoutSessionInput = {
@@ -565,6 +687,10 @@ export type QuestionUncheckedUpdateWithoutSessionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
   answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  whatWentWell?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  improvements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sampleAnswer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionUncheckedUpdateManyWithoutSessionInput = {
@@ -575,6 +701,10 @@ export type QuestionUncheckedUpdateManyWithoutSessionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
   answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  whatWentWell?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  improvements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sampleAnswer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -588,6 +718,10 @@ export type QuestionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdAt?: boolean
   orderIndex?: boolean
   answerText?: boolean
+  score?: boolean
+  whatWentWell?: boolean
+  improvements?: boolean
+  sampleAnswer?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["question"]>
 
@@ -600,6 +734,10 @@ export type QuestionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   orderIndex?: boolean
   answerText?: boolean
+  score?: boolean
+  whatWentWell?: boolean
+  improvements?: boolean
+  sampleAnswer?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["question"]>
 
@@ -612,6 +750,10 @@ export type QuestionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   orderIndex?: boolean
   answerText?: boolean
+  score?: boolean
+  whatWentWell?: boolean
+  improvements?: boolean
+  sampleAnswer?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["question"]>
 
@@ -624,9 +766,13 @@ export type QuestionSelectScalar = {
   createdAt?: boolean
   orderIndex?: boolean
   answerText?: boolean
+  score?: boolean
+  whatWentWell?: boolean
+  improvements?: boolean
+  sampleAnswer?: boolean
 }
 
-export type QuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "text" | "category" | "difficulty" | "createdAt" | "orderIndex" | "answerText", ExtArgs["result"]["question"]>
+export type QuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "text" | "category" | "difficulty" | "createdAt" | "orderIndex" | "answerText" | "score" | "whatWentWell" | "improvements" | "sampleAnswer", ExtArgs["result"]["question"]>
 export type QuestionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }
@@ -651,6 +797,10 @@ export type $QuestionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     createdAt: Date
     orderIndex: number
     answerText: string | null
+    score: number | null
+    whatWentWell: string | null
+    improvements: string | null
+    sampleAnswer: string | null
   }, ExtArgs["result"]["question"]>
   composites: {}
 }
@@ -1083,6 +1233,10 @@ export interface QuestionFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Question", 'DateTime'>
   readonly orderIndex: Prisma.FieldRef<"Question", 'Int'>
   readonly answerText: Prisma.FieldRef<"Question", 'String'>
+  readonly score: Prisma.FieldRef<"Question", 'Int'>
+  readonly whatWentWell: Prisma.FieldRef<"Question", 'String'>
+  readonly improvements: Prisma.FieldRef<"Question", 'String'>
+  readonly sampleAnswer: Prisma.FieldRef<"Question", 'String'>
 }
     
 

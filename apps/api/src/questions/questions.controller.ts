@@ -22,4 +22,9 @@ export class QuestionsController {
   ) {
     return this.questionsService.addAnswers(sessionId, answers);
   }
+
+  @Post(':sessionId/evaluate')
+  async evaluateAnswers(@Param('sessionId') sessionId: string) {
+    return this.questionsService.evaluateAnswers(sessionId);
+  }
 }

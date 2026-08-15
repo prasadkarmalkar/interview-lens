@@ -114,7 +114,11 @@ export const QuestionScalarFieldEnum = {
   difficulty: 'difficulty',
   createdAt: 'createdAt',
   orderIndex: 'orderIndex',
-  answerText: 'answerText'
+  answerText: 'answerText',
+  score: 'score',
+  whatWentWell: 'whatWentWell',
+  improvements: 'improvements',
+  sampleAnswer: 'sampleAnswer'
 } as const
 
 export type QuestionScalarFieldEnum = (typeof QuestionScalarFieldEnum)[keyof typeof QuestionScalarFieldEnum]

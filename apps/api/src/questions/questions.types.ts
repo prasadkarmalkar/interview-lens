@@ -20,3 +20,15 @@ export interface GeneratedQuestion {
 export interface PersistedQuestion extends GeneratedQuestion {
   id: string;
 }
+
+export interface AnswerEvaluation {
+  score: number;
+  whatWentWell: string;
+  improvements: string;
+  sampleAnswer: string;
+}
+
+export interface AnswerEvaluationInput {
+  question: string;
+  answerText: string;
+}
