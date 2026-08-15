@@ -1,5 +1,12 @@
 import type { Question } from "./question";
 
+export type SessionStatus =
+  | "UPLOADING"
+  | "ANALYZING"
+  | "READY"
+  | "INTERVIEWING"
+  | "COMPLETED";
+
 export type QuestionResult = Question & {
   answerText: string | null;
   score: number | null;
@@ -9,6 +16,7 @@ export type QuestionResult = Question & {
 };
 
 export type SessionResults = {
+  status: SessionStatus;
   questions: QuestionResult[];
   overallScore: number;
 };

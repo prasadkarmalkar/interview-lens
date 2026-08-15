@@ -32,3 +32,13 @@ export const CategoryBadge = ({ category }: { category: QuestionCategory }) => (
 export const DifficultyBadge = ({ difficulty }: { difficulty: QuestionDifficulty }) => (
   <Badge className={difficultyStyles[difficulty]}>{difficulty.toLowerCase()}</Badge>
 );
+
+const getScoreBadgeStyle = (score: number) => {
+  if (score >= 8) return 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300';
+  if (score >= 5) return 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300';
+  return 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300';
+};
+
+export const ScoreBadge = ({ score }: { score: number }) => (
+  <Badge className={cn('normal-case', getScoreBadgeStyle(score))}>{score}/10</Badge>
+);

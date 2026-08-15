@@ -1,9 +1,10 @@
 import {
   QuestionCategory,
   QuestionDifficulty,
+  SessionStatus,
 } from 'src/generated/prisma/enums';
 
-export { QuestionCategory, QuestionDifficulty };
+export { QuestionCategory, QuestionDifficulty, SessionStatus };
 
 export interface GapAnalysisResponse {
   requiredSkills: string[];
@@ -42,6 +43,7 @@ export interface QuestionResult extends PersistedQuestion {
 }
 
 export interface SessionResults {
+  status: SessionStatus;
   questions: QuestionResult[];
   overallScore: number;
 }

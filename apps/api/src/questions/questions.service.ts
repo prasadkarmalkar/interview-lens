@@ -9,6 +9,12 @@ import { EmbeddingService } from 'src/embedding/embedding.service';
 import { GeminiService } from 'src/gemini/gemini.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
+  BEHAVIORAL_QUESTION_COUNT,
+  ROLE_SPECIFIC_QUESTION_COUNT_MAX,
+  ROLE_SPECIFIC_QUESTION_COUNT_MIN,
+  TECHNICAL_QUESTION_COUNT,
+} from './questions.constants';
+import {
   AnswerEvaluation,
   AnswerEvaluationInput,
   GapAnalysisResponse,
@@ -107,7 +113,15 @@ export class QuestionsService {
     const questionsPrompt = `
       # You are an expert career coach.
       ## Based on the following gap analysis and job description, generate a list of interview questions that will help the candidate address their skill gaps.
-      Provide the questions around 12-15 where 5 TECHNICAL, 5 BEHAVIORAL, and 3-5 ROLE_SPECIFIC questions with below JSON structure:
+      Provide the questions around ${
+        TECHNICAL_QUESTION_COUNT +
+        BEHAVIORAL_QUESTION_COUNT +
+        ROLE_SPECIFIC_QUESTION_COUNT_MIN
+      }-${
+        TECHNICAL_QUESTION_COUNT +
+        BEHAVIORAL_QUESTION_COUNT +
+        ROLE_SPECIFIC_QUESTION_COUNT_MAX
+      } where ${TECHNICAL_QUESTION_COUNT} TECHNICAL, ${BEHAVIORAL_QUESTION_COUNT} BEHAVIORAL, and ${ROLE_SPECIFIC_QUESTION_COUNT_MIN}-${ROLE_SPECIFIC_QUESTION_COUNT_MAX} ROLE_SPECIFIC questions with below JSON structure:
         {
           "question": "The interview question",
           "category": "${Object.values(QuestionCategory).join(' | ')}",
@@ -249,6 +263,7 @@ export class QuestionsService {
           ) / 100;
 
     return {
+      status: session.status,
       questions: questions.map((q) => ({
         id: q.id,
         question: q.text,

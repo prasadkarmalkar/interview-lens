@@ -1,21 +1,14 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { categoryLabels, DifficultyBadge } from '@/components/QuestionBadges';
-import type { Question, QuestionCategory } from '@/types/question';
-
-const CATEGORY_ORDER: QuestionCategory[] = ['TECHNICAL', 'BEHAVIORAL', 'ROLE_SPECIFIC'];
-
-const groupByCategory = (questions: Question[]) =>
-  questions.reduce<Partial<Record<QuestionCategory, Question[]>>>((groups, question) => {
-    (groups[question.category] ??= []).push(question);
-    return groups;
-  }, {});
+import { CATEGORY_ORDER, groupQuestionsByCategory } from '@/lib/groupQuestionsByCategory';
+import type { Question } from '@/types/question';
 
 type QuestionsByCategoryProps = {
   questions: Question[];
 };
 
 export const QuestionsByCategory = ({ questions }: QuestionsByCategoryProps) => {
-  const grouped = groupByCategory(questions);
+  const grouped = groupQuestionsByCategory(questions);
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-8">
