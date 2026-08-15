@@ -25,6 +25,12 @@ export class QuestionsController {
 
   @Post(':sessionId/evaluate')
   async evaluateAnswers(@Param('sessionId') sessionId: string) {
-    return this.questionsService.evaluateAnswers(sessionId);
+    await this.questionsService.evaluateAnswers(sessionId);
+    return { success: true };
+  }
+
+  @Get(':sessionId/results')
+  async getResults(@Param('sessionId') sessionId: string) {
+    return this.questionsService.getSessionResults(sessionId);
   }
 }

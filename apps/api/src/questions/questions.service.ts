@@ -16,6 +16,7 @@ import {
   PersistedQuestion,
   QuestionCategory,
   QuestionDifficulty,
+  SessionResults,
 } from './questions.types';
 
 @Injectable()
@@ -221,6 +222,48 @@ export class QuestionsService {
     }));
   }
 
+  async getSessionResults(sessionId: string): Promise<SessionResults> {
+    const session = await this.prisma.session.findUnique({
+      where: { id: sessionId },
+    });
+
+    if (!session) {
+      throw new NotFoundException(`Session with ID ${sessionId} not found.`);
+    }
+
+    const questions = await this.prisma.question.findMany({
+      where: { sessionId },
+      orderBy: { orderIndex: 'asc' },
+    });
+
+    const scores = questions
+      .map((q) => q.score)
+      .filter((score): score is number => score !== null);
+
+    const overallScore =
+      scores.length === 0
+        ? 0
+        : Math.round(
+            (scores.reduce((sum, score) => sum + score, 0) / scores.length) *
+              100,
+          ) / 100;
+
+    return {
+      questions: questions.map((q) => ({
+        id: q.id,
+        question: q.text,
+        category: q.category,
+        difficulty: q.difficulty,
+        answerText: q.answerText,
+        score: q.score,
+        whatWentWell: q.whatWentWell,
+        improvements: q.improvements,
+        sampleAnswer: q.sampleAnswer,
+      })),
+      overallScore,
+    };
+  }
+
   async addAnswers(
     sessionId: string,
     answers: { questionId: string; answerText: string }[],
@@ -314,6 +357,18 @@ export class QuestionsService {
       throw new NotFoundException(`Session with ID ${sessionId} not found.`);
     }
 
+    if (session.status === 'COMPLETED') {
+      return session.questions
+        .filter((q) => q.score !== null)
+        .map((q) => ({
+          questionId: q.id,
+          score: q.score as number,
+          whatWentWell: q.whatWentWell ?? '',
+          improvements: q.improvements ?? '',
+          sampleAnswer: q.sampleAnswer ?? '',
+        }));
+    }
+
     const jobDescriptionDoc = session.documents.find(
       (doc) => doc.type === 'JOB_DESCRIPTION',
     );
@@ -347,8 +402,8 @@ export class QuestionsService {
       ...evaluations[index],
     }));
 
-    await this.prisma.$transaction(
-      validEvaluations.map((evalResult) =>
+    await this.prisma.$transaction([
+      ...validEvaluations.map((evalResult) =>
         this.prisma.question.update({
           where: { id: evalResult.questionId, sessionId },
           data: {
@@ -359,7 +414,11 @@ export class QuestionsService {
           },
         }),
       ),
-    );
+      this.prisma.session.update({
+        where: { id: sessionId },
+        data: { status: 'COMPLETED' },
+      }),
+    ]);
 
     return validEvaluations;
   }

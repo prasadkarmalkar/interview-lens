@@ -32,3 +32,16 @@ export interface AnswerEvaluationInput {
   question: string;
   answerText: string;
 }
+
+export interface QuestionResult extends PersistedQuestion {
+  answerText: string | null;
+  score: number | null;
+  whatWentWell: string | null;
+  improvements: string | null;
+  sampleAnswer: string | null;
+}
+
+export interface SessionResults {
+  questions: QuestionResult[];
+  overallScore: number;
+}
