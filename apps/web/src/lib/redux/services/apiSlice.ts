@@ -24,6 +24,16 @@ export const baseApi = createApi({
       query: (sessionId) => ({
         url: `/sessions/${sessionId}/questions`,
       })
+    }),
+    submitAnswers: build.mutation<
+      void,
+      { sessionId: string; answers: { questionId: string; answerText: string }[] }
+    >({
+      query: ({ sessionId, answers }) => ({
+        url: `/sessions/${sessionId}/answers`,
+        method: "PATCH",
+        body: answers,
+      }),
     })
   }),
 });
@@ -32,4 +42,5 @@ export const {
   useUploadFilesMutation,
   useGenerateQuestionsMutation,
   useGetQuestionsQuery,
+  useSubmitAnswersMutation,
 } = baseApi;

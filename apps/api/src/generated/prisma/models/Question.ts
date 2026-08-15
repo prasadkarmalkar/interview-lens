@@ -42,6 +42,7 @@ export type QuestionMinAggregateOutputType = {
   difficulty: $Enums.QuestionDifficulty | null
   createdAt: Date | null
   orderIndex: number | null
+  answerText: string | null
 }
 
 export type QuestionMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type QuestionMaxAggregateOutputType = {
   difficulty: $Enums.QuestionDifficulty | null
   createdAt: Date | null
   orderIndex: number | null
+  answerText: string | null
 }
 
 export type QuestionCountAggregateOutputType = {
@@ -62,6 +64,7 @@ export type QuestionCountAggregateOutputType = {
   difficulty: number
   createdAt: number
   orderIndex: number
+  answerText: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type QuestionMinAggregateInputType = {
   difficulty?: true
   createdAt?: true
   orderIndex?: true
+  answerText?: true
 }
 
 export type QuestionMaxAggregateInputType = {
@@ -92,6 +96,7 @@ export type QuestionMaxAggregateInputType = {
   difficulty?: true
   createdAt?: true
   orderIndex?: true
+  answerText?: true
 }
 
 export type QuestionCountAggregateInputType = {
@@ -102,6 +107,7 @@ export type QuestionCountAggregateInputType = {
   difficulty?: true
   createdAt?: true
   orderIndex?: true
+  answerText?: true
   _all?: true
 }
 
@@ -199,6 +205,7 @@ export type QuestionGroupByOutputType = {
   difficulty: $Enums.QuestionDifficulty
   createdAt: Date
   orderIndex: number
+  answerText: string | null
   _count: QuestionCountAggregateOutputType | null
   _avg: QuestionAvgAggregateOutputType | null
   _sum: QuestionSumAggregateOutputType | null
@@ -232,6 +239,7 @@ export type QuestionWhereInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFilter<"Question"> | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   orderIndex?: Prisma.IntFilter<"Question"> | number
+  answerText?: Prisma.StringNullableFilter<"Question"> | string | null
   session?: Prisma.XOR<Prisma.SessionScalarRelationFilter, Prisma.SessionWhereInput>
 }
 
@@ -243,6 +251,7 @@ export type QuestionOrderByWithRelationInput = {
   difficulty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
+  answerText?: Prisma.SortOrderInput | Prisma.SortOrder
   session?: Prisma.SessionOrderByWithRelationInput
 }
 
@@ -257,6 +266,7 @@ export type QuestionWhereUniqueInput = Prisma.AtLeast<{
   difficulty?: Prisma.EnumQuestionDifficultyFilter<"Question"> | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   orderIndex?: Prisma.IntFilter<"Question"> | number
+  answerText?: Prisma.StringNullableFilter<"Question"> | string | null
   session?: Prisma.XOR<Prisma.SessionScalarRelationFilter, Prisma.SessionWhereInput>
 }, "id">
 
@@ -268,6 +278,7 @@ export type QuestionOrderByWithAggregationInput = {
   difficulty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
+  answerText?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.QuestionCountOrderByAggregateInput
   _avg?: Prisma.QuestionAvgOrderByAggregateInput
   _max?: Prisma.QuestionMaxOrderByAggregateInput
@@ -286,6 +297,7 @@ export type QuestionScalarWhereWithAggregatesInput = {
   difficulty?: Prisma.EnumQuestionDifficultyWithAggregatesFilter<"Question"> | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Question"> | Date | string
   orderIndex?: Prisma.IntWithAggregatesFilter<"Question"> | number
+  answerText?: Prisma.StringNullableWithAggregatesFilter<"Question"> | string | null
 }
 
 export type QuestionCreateInput = {
@@ -295,6 +307,7 @@ export type QuestionCreateInput = {
   difficulty: $Enums.QuestionDifficulty
   createdAt?: Date | string
   orderIndex: number
+  answerText?: string | null
   session: Prisma.SessionCreateNestedOneWithoutQuestionsInput
 }
 
@@ -306,6 +319,7 @@ export type QuestionUncheckedCreateInput = {
   difficulty: $Enums.QuestionDifficulty
   createdAt?: Date | string
   orderIndex: number
+  answerText?: string | null
 }
 
 export type QuestionUpdateInput = {
@@ -315,6 +329,7 @@ export type QuestionUpdateInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   session?: Prisma.SessionUpdateOneRequiredWithoutQuestionsNestedInput
 }
 
@@ -326,6 +341,7 @@ export type QuestionUncheckedUpdateInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionCreateManyInput = {
@@ -336,6 +352,7 @@ export type QuestionCreateManyInput = {
   difficulty: $Enums.QuestionDifficulty
   createdAt?: Date | string
   orderIndex: number
+  answerText?: string | null
 }
 
 export type QuestionUpdateManyMutationInput = {
@@ -345,6 +362,7 @@ export type QuestionUpdateManyMutationInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionUncheckedUpdateManyInput = {
@@ -355,6 +373,7 @@ export type QuestionUncheckedUpdateManyInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionListRelationFilter = {
@@ -375,6 +394,7 @@ export type QuestionCountOrderByAggregateInput = {
   difficulty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
+  answerText?: Prisma.SortOrder
 }
 
 export type QuestionAvgOrderByAggregateInput = {
@@ -389,6 +409,7 @@ export type QuestionMaxOrderByAggregateInput = {
   difficulty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
+  answerText?: Prisma.SortOrder
 }
 
 export type QuestionMinOrderByAggregateInput = {
@@ -399,6 +420,7 @@ export type QuestionMinOrderByAggregateInput = {
   difficulty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderIndex?: Prisma.SortOrder
+  answerText?: Prisma.SortOrder
 }
 
 export type QuestionSumOrderByAggregateInput = {
@@ -462,6 +484,7 @@ export type QuestionCreateWithoutSessionInput = {
   difficulty: $Enums.QuestionDifficulty
   createdAt?: Date | string
   orderIndex: number
+  answerText?: string | null
 }
 
 export type QuestionUncheckedCreateWithoutSessionInput = {
@@ -471,6 +494,7 @@ export type QuestionUncheckedCreateWithoutSessionInput = {
   difficulty: $Enums.QuestionDifficulty
   createdAt?: Date | string
   orderIndex: number
+  answerText?: string | null
 }
 
 export type QuestionCreateOrConnectWithoutSessionInput = {
@@ -510,6 +534,7 @@ export type QuestionScalarWhereInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFilter<"Question"> | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   orderIndex?: Prisma.IntFilter<"Question"> | number
+  answerText?: Prisma.StringNullableFilter<"Question"> | string | null
 }
 
 export type QuestionCreateManySessionInput = {
@@ -519,6 +544,7 @@ export type QuestionCreateManySessionInput = {
   difficulty: $Enums.QuestionDifficulty
   createdAt?: Date | string
   orderIndex: number
+  answerText?: string | null
 }
 
 export type QuestionUpdateWithoutSessionInput = {
@@ -528,6 +554,7 @@ export type QuestionUpdateWithoutSessionInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionUncheckedUpdateWithoutSessionInput = {
@@ -537,6 +564,7 @@ export type QuestionUncheckedUpdateWithoutSessionInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type QuestionUncheckedUpdateManyWithoutSessionInput = {
@@ -546,6 +574,7 @@ export type QuestionUncheckedUpdateManyWithoutSessionInput = {
   difficulty?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  answerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -558,6 +587,7 @@ export type QuestionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   difficulty?: boolean
   createdAt?: boolean
   orderIndex?: boolean
+  answerText?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["question"]>
 
@@ -569,6 +599,7 @@ export type QuestionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   difficulty?: boolean
   createdAt?: boolean
   orderIndex?: boolean
+  answerText?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["question"]>
 
@@ -580,6 +611,7 @@ export type QuestionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   difficulty?: boolean
   createdAt?: boolean
   orderIndex?: boolean
+  answerText?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["question"]>
 
@@ -591,9 +623,10 @@ export type QuestionSelectScalar = {
   difficulty?: boolean
   createdAt?: boolean
   orderIndex?: boolean
+  answerText?: boolean
 }
 
-export type QuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "text" | "category" | "difficulty" | "createdAt" | "orderIndex", ExtArgs["result"]["question"]>
+export type QuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "text" | "category" | "difficulty" | "createdAt" | "orderIndex" | "answerText", ExtArgs["result"]["question"]>
 export type QuestionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }
@@ -617,6 +650,7 @@ export type $QuestionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     difficulty: $Enums.QuestionDifficulty
     createdAt: Date
     orderIndex: number
+    answerText: string | null
   }, ExtArgs["result"]["question"]>
   composites: {}
 }
@@ -1048,6 +1082,7 @@ export interface QuestionFieldRefs {
   readonly difficulty: Prisma.FieldRef<"Question", 'QuestionDifficulty'>
   readonly createdAt: Prisma.FieldRef<"Question", 'DateTime'>
   readonly orderIndex: Prisma.FieldRef<"Question", 'Int'>
+  readonly answerText: Prisma.FieldRef<"Question", 'String'>
 }
     
 

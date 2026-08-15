@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Question } from '@/types/question';
 import type { RootState } from '@/lib/redux/store';
 
@@ -9,6 +9,7 @@ enum interviewStatus {
 }
 
 interface interviewSliceType {
+    sessionId: string | null,
     questions: Question[],
     currentIndex: number,
     answers: Record<string, string>,
@@ -18,6 +19,7 @@ interface interviewSliceType {
 const STORAGE_KEY = 'interview-state';
 
 const blankState: interviewSliceType = {
+    sessionId: null,
     questions: [],
     currentIndex: 0,
     answers: {},
@@ -55,8 +57,12 @@ export const interviewSlice = createSlice({
     name: 'interview',
     initialState,
     reducers: {
-        startInterview: (state, action: PayloadAction<Question[]>) => {
-            state.questions = action.payload;
+        startInterview: (
+            state,
+            action: PayloadAction<{ sessionId: string, questions: Question[] }>,
+        ) => {
+            state.sessionId = action.payload.sessionId;
+            state.questions = action.payload.questions;
             state.currentIndex = 0;
             state.answers = {};
             state.status = interviewStatus.active;
@@ -103,6 +109,8 @@ export const selectCurrentIndex = (state: RootState) => state.interview.currentI
 
 export const selectInterviewStatus = (state: RootState) => state.interview.status;
 
+export const selectInterviewSessionId = (state: RootState) => state.interview.sessionId;
+
 export const selectCurrentAnswer = (state: RootState) =>
     state.interview.answers[state.interview.currentIndex] ?? '';
 
@@ -113,3 +121,15 @@ export const selectProgressPercentage = (state: RootState) => {
     const { currentIndex, questions } = state.interview;
     return questions.length === 0 ? 0 : (currentIndex / questions.length) * 100;
 };
+
+const selectInterviewQuestions = (state: RootState) => state.interview.questions;
+const selectInterviewAnswers = (state: RootState) => state.interview.answers;
+
+export const selectAnswersPayload = createSelector(
+    [selectInterviewQuestions, selectInterviewAnswers],
+    (questions, answers) =>
+        questions.map((question, index) => ({
+            questionId: question.id,
+            answerText: answers[index] ?? '',
+        })),
+);

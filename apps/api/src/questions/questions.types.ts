@@ -16,3 +16,7 @@ export interface GeneratedQuestion {
   category: QuestionCategory;
   difficulty: QuestionDifficulty;
 }
+
+export interface PersistedQuestion extends GeneratedQuestion {
+  id: string;
+}

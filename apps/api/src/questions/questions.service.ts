@@ -11,6 +11,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   GapAnalysisResponse,
   GeneratedQuestion,
+  PersistedQuestion,
   QuestionCategory,
   QuestionDifficulty,
 } from './questions.types';
@@ -148,7 +149,7 @@ export class QuestionsService {
 
   async buildInterviewQuestions(
     sessionId: string,
-  ): Promise<GeneratedQuestion[]> {
+  ): Promise<PersistedQuestion[]> {
     const existingQuestionsCount = await this.prisma.question.count({
       where: { sessionId },
     });
@@ -164,8 +165,8 @@ export class QuestionsService {
     const gapAnalysis = await this.getGapAnalysis(jobDescription, chunks);
     const questions = await this.getQuestions(gapAnalysis, jobDescription);
 
-    await this.prisma.$transaction([
-      this.prisma.question.createMany({
+    const [createdQuestions] = await this.prisma.$transaction([
+      this.prisma.question.createManyAndReturn({
         data: questions.map((q, index) => ({
           text: q.question,
           sessionId,
@@ -183,12 +184,20 @@ export class QuestionsService {
         },
       }),
     ]);
-    return questions;
+
+    return createdQuestions
+      .sort((a, b) => a.orderIndex - b.orderIndex)
+      .map((q) => ({
+        id: q.id,
+        question: q.text,
+        category: q.category,
+        difficulty: q.difficulty,
+      }));
   }
 
   async getQuestionsBySessionId(
     sessionId: string,
-  ): Promise<GeneratedQuestion[]> {
+  ): Promise<PersistedQuestion[]> {
     const session = await this.prisma.session.findUnique({
       where: { id: sessionId },
     });
@@ -203,9 +212,24 @@ export class QuestionsService {
     });
 
     return questions.map((q) => ({
+      id: q.id,
       question: q.text,
       category: q.category,
       difficulty: q.difficulty,
     }));
+  }
+
+  async addAnswers(
+    sessionId: string,
+    answers: { questionId: string; answerText: string }[],
+  ) {
+    await this.prisma.$transaction(
+      answers.map((answer) =>
+        this.prisma.question.update({
+          where: { id: answer.questionId, sessionId },
+          data: { answerText: answer.answerText },
+        }),
+      ),
+    );
   }
 }

@@ -10,6 +10,7 @@ import {
   finishInterview,
   interviewStatus,
   selectInterviewStatus,
+  selectInterviewSessionId,
   selectCurrentQuestion,
   selectCurrentIndex,
   selectCurrentAnswer,
@@ -33,16 +34,21 @@ const Interview = ({ params }: InterviewProps) => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const status = useAppSelector(selectInterviewStatus);
+  const interviewSessionId = useAppSelector(selectInterviewSessionId);
 
   const {data, isLoading, isError} = useGetQuestionsQuery(sessionId);
 
   useEffect(() => {
-    if (data && status !== interviewStatus.active) {
-      // status is already 'active' when sessionStorage rehydrated it — only
-      // dispatch when we actually need to load fresh questions in
-      dispatch(startInterview(data));
+    // Reload only when this session's interview hasn't been started yet, or the
+    // persisted state belongs to a different session. 'finished' must NOT trigger
+    // a reload here — that status is set on the same session right before
+    // navigating to /results, and reloading would wipe the just-submitted answers.
+    const isFreshOrStale =
+      status === interviewStatus.idle || interviewSessionId !== sessionId;
+    if (data && isFreshOrStale) {
+      dispatch(startInterview({ sessionId, questions: data }));
     }
-  }, [data, status, dispatch])
+  }, [data, status, interviewSessionId, sessionId, dispatch])
 
   const currentQuestion = useAppSelector(selectCurrentQuestion);
   const currentIndex = useAppSelector(selectCurrentIndex);

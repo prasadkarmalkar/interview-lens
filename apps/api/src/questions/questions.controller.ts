@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { QuestionsService } from './questions.service';
 
 @Controller('sessions')
@@ -13,5 +13,13 @@ export class QuestionsController {
   @Get(':sessionId/questions')
   async getQuestions(@Param('sessionId') sessionId: string) {
     return this.questionsService.getQuestionsBySessionId(sessionId);
+  }
+
+  @Patch(':sessionId/answers')
+  async submitAnswers(
+    @Param('sessionId') sessionId: string,
+    @Body() answers: { questionId: string; answerText: string }[],
+  ) {
+    return this.questionsService.addAnswers(sessionId, answers);
   }
 }
