@@ -571,6 +571,10 @@ export type EnumQuestionDifficultyFieldUpdateOperationsInput = {
   set?: $Enums.QuestionDifficulty
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
 export type NullableIntFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number

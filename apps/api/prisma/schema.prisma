@@ -43,7 +43,6 @@ enum QuestionDifficulty {
 model Session {
   id String @id @default(cuid())
   status SessionStatus @default(UPLOADING)
-  jobTitle String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -55,7 +54,6 @@ model Document {
   id String @id @default(cuid())
   sessionId String
   type DocumentType
-  fileName String
   rawText String @db.Text
   createdAt DateTime @default(now())
 
@@ -63,6 +61,7 @@ model Document {
   chunks Chunk[]
 
   @@index([sessionId])
+  @@unique([sessionId, type])
 }
 
 model Chunk {

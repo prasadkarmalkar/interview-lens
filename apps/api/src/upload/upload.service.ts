@@ -27,11 +27,9 @@ export class UploadService {
             {
               type: DocumentType.JOB_DESCRIPTION,
               rawText: cleanJd,
-              fileName: 'job_description',
             },
             {
               type: DocumentType.RESUME,
-              fileName: resumeFile.originalname,
               rawText: cleanResume,
             },
           ],
@@ -78,7 +76,6 @@ export class UploadService {
       documents: session.documents.map((doc) => ({
         id: doc.id,
         type: doc.type,
-        fileName: doc.fileName,
         textLength: doc.rawText.length,
       })),
     };

@@ -745,7 +745,6 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const SessionScalarFieldEnum = {
   id: 'id',
   status: 'status',
-  jobTitle: 'jobTitle',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -757,7 +756,6 @@ export const DocumentScalarFieldEnum = {
   id: 'id',
   sessionId: 'sessionId',
   type: 'type',
-  fileName: 'fileName',
   rawText: 'rawText',
   createdAt: 'createdAt'
 } as const

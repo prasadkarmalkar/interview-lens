@@ -28,7 +28,6 @@ export type DocumentMinAggregateOutputType = {
   id: string | null
   sessionId: string | null
   type: $Enums.DocumentType | null
-  fileName: string | null
   rawText: string | null
   createdAt: Date | null
 }
@@ -37,7 +36,6 @@ export type DocumentMaxAggregateOutputType = {
   id: string | null
   sessionId: string | null
   type: $Enums.DocumentType | null
-  fileName: string | null
   rawText: string | null
   createdAt: Date | null
 }
@@ -46,7 +44,6 @@ export type DocumentCountAggregateOutputType = {
   id: number
   sessionId: number
   type: number
-  fileName: number
   rawText: number
   createdAt: number
   _all: number
@@ -57,7 +54,6 @@ export type DocumentMinAggregateInputType = {
   id?: true
   sessionId?: true
   type?: true
-  fileName?: true
   rawText?: true
   createdAt?: true
 }
@@ -66,7 +62,6 @@ export type DocumentMaxAggregateInputType = {
   id?: true
   sessionId?: true
   type?: true
-  fileName?: true
   rawText?: true
   createdAt?: true
 }
@@ -75,7 +70,6 @@ export type DocumentCountAggregateInputType = {
   id?: true
   sessionId?: true
   type?: true
-  fileName?: true
   rawText?: true
   createdAt?: true
   _all?: true
@@ -157,7 +151,6 @@ export type DocumentGroupByOutputType = {
   id: string
   sessionId: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt: Date
   _count: DocumentCountAggregateOutputType | null
@@ -187,7 +180,6 @@ export type DocumentWhereInput = {
   id?: Prisma.StringFilter<"Document"> | string
   sessionId?: Prisma.StringFilter<"Document"> | string
   type?: Prisma.EnumDocumentTypeFilter<"Document"> | $Enums.DocumentType
-  fileName?: Prisma.StringFilter<"Document"> | string
   rawText?: Prisma.StringFilter<"Document"> | string
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   session?: Prisma.XOR<Prisma.SessionScalarRelationFilter, Prisma.SessionWhereInput>
@@ -198,7 +190,6 @@ export type DocumentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
   rawText?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   session?: Prisma.SessionOrderByWithRelationInput
@@ -207,23 +198,22 @@ export type DocumentOrderByWithRelationInput = {
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  sessionId_type?: Prisma.DocumentSessionIdTypeCompoundUniqueInput
   AND?: Prisma.DocumentWhereInput | Prisma.DocumentWhereInput[]
   OR?: Prisma.DocumentWhereInput[]
   NOT?: Prisma.DocumentWhereInput | Prisma.DocumentWhereInput[]
   sessionId?: Prisma.StringFilter<"Document"> | string
   type?: Prisma.EnumDocumentTypeFilter<"Document"> | $Enums.DocumentType
-  fileName?: Prisma.StringFilter<"Document"> | string
   rawText?: Prisma.StringFilter<"Document"> | string
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   session?: Prisma.XOR<Prisma.SessionScalarRelationFilter, Prisma.SessionWhereInput>
   chunks?: Prisma.ChunkListRelationFilter
-}, "id">
+}, "id" | "sessionId_type">
 
 export type DocumentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
   rawText?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.DocumentCountOrderByAggregateInput
@@ -238,7 +228,6 @@ export type DocumentScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Document"> | string
   sessionId?: Prisma.StringWithAggregatesFilter<"Document"> | string
   type?: Prisma.EnumDocumentTypeWithAggregatesFilter<"Document"> | $Enums.DocumentType
-  fileName?: Prisma.StringWithAggregatesFilter<"Document"> | string
   rawText?: Prisma.StringWithAggregatesFilter<"Document"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Document"> | Date | string
 }
@@ -246,7 +235,6 @@ export type DocumentScalarWhereWithAggregatesInput = {
 export type DocumentCreateInput = {
   id?: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt?: Date | string
   session: Prisma.SessionCreateNestedOneWithoutDocumentsInput
@@ -257,7 +245,6 @@ export type DocumentUncheckedCreateInput = {
   id?: string
   sessionId: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt?: Date | string
   chunks?: Prisma.ChunkUncheckedCreateNestedManyWithoutDocumentInput
@@ -266,7 +253,6 @@ export type DocumentUncheckedCreateInput = {
 export type DocumentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   session?: Prisma.SessionUpdateOneRequiredWithoutDocumentsNestedInput
@@ -277,7 +263,6 @@ export type DocumentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chunks?: Prisma.ChunkUncheckedUpdateManyWithoutDocumentNestedInput
@@ -287,7 +272,6 @@ export type DocumentCreateManyInput = {
   id?: string
   sessionId: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt?: Date | string
 }
@@ -295,7 +279,6 @@ export type DocumentCreateManyInput = {
 export type DocumentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -304,7 +287,6 @@ export type DocumentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -319,11 +301,15 @@ export type DocumentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type DocumentSessionIdTypeCompoundUniqueInput = {
+  sessionId: string
+  type: $Enums.DocumentType
+}
+
 export type DocumentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
   rawText?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -332,7 +318,6 @@ export type DocumentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
   rawText?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -341,7 +326,6 @@ export type DocumentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
   rawText?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -414,7 +398,6 @@ export type DocumentUpdateOneRequiredWithoutChunksNestedInput = {
 export type DocumentCreateWithoutSessionInput = {
   id?: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt?: Date | string
   chunks?: Prisma.ChunkCreateNestedManyWithoutDocumentInput
@@ -423,7 +406,6 @@ export type DocumentCreateWithoutSessionInput = {
 export type DocumentUncheckedCreateWithoutSessionInput = {
   id?: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt?: Date | string
   chunks?: Prisma.ChunkUncheckedCreateNestedManyWithoutDocumentInput
@@ -462,7 +444,6 @@ export type DocumentScalarWhereInput = {
   id?: Prisma.StringFilter<"Document"> | string
   sessionId?: Prisma.StringFilter<"Document"> | string
   type?: Prisma.EnumDocumentTypeFilter<"Document"> | $Enums.DocumentType
-  fileName?: Prisma.StringFilter<"Document"> | string
   rawText?: Prisma.StringFilter<"Document"> | string
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
 }
@@ -470,7 +451,6 @@ export type DocumentScalarWhereInput = {
 export type DocumentCreateWithoutChunksInput = {
   id?: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt?: Date | string
   session: Prisma.SessionCreateNestedOneWithoutDocumentsInput
@@ -480,7 +460,6 @@ export type DocumentUncheckedCreateWithoutChunksInput = {
   id?: string
   sessionId: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt?: Date | string
 }
@@ -504,7 +483,6 @@ export type DocumentUpdateToOneWithWhereWithoutChunksInput = {
 export type DocumentUpdateWithoutChunksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   session?: Prisma.SessionUpdateOneRequiredWithoutDocumentsNestedInput
@@ -514,7 +492,6 @@ export type DocumentUncheckedUpdateWithoutChunksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -522,7 +499,6 @@ export type DocumentUncheckedUpdateWithoutChunksInput = {
 export type DocumentCreateManySessionInput = {
   id?: string
   type: $Enums.DocumentType
-  fileName: string
   rawText: string
   createdAt?: Date | string
 }
@@ -530,7 +506,6 @@ export type DocumentCreateManySessionInput = {
 export type DocumentUpdateWithoutSessionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chunks?: Prisma.ChunkUpdateManyWithoutDocumentNestedInput
@@ -539,7 +514,6 @@ export type DocumentUpdateWithoutSessionInput = {
 export type DocumentUncheckedUpdateWithoutSessionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chunks?: Prisma.ChunkUncheckedUpdateManyWithoutDocumentNestedInput
@@ -548,7 +522,6 @@ export type DocumentUncheckedUpdateWithoutSessionInput = {
 export type DocumentUncheckedUpdateManyWithoutSessionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
   rawText?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -588,7 +561,6 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean
   sessionId?: boolean
   type?: boolean
-  fileName?: boolean
   rawText?: boolean
   createdAt?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
@@ -600,7 +572,6 @@ export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   sessionId?: boolean
   type?: boolean
-  fileName?: boolean
   rawText?: boolean
   createdAt?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
@@ -610,7 +581,6 @@ export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   sessionId?: boolean
   type?: boolean
-  fileName?: boolean
   rawText?: boolean
   createdAt?: boolean
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
@@ -620,12 +590,11 @@ export type DocumentSelectScalar = {
   id?: boolean
   sessionId?: boolean
   type?: boolean
-  fileName?: boolean
   rawText?: boolean
   createdAt?: boolean
 }
 
-export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "type" | "fileName" | "rawText" | "createdAt", ExtArgs["result"]["document"]>
+export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "type" | "rawText" | "createdAt", ExtArgs["result"]["document"]>
 export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
   chunks?: boolean | Prisma.Document$chunksArgs<ExtArgs>
@@ -648,7 +617,6 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: string
     sessionId: string
     type: $Enums.DocumentType
-    fileName: string
     rawText: string
     createdAt: Date
   }, ExtArgs["result"]["document"]>
@@ -1079,7 +1047,6 @@ export interface DocumentFieldRefs {
   readonly id: Prisma.FieldRef<"Document", 'String'>
   readonly sessionId: Prisma.FieldRef<"Document", 'String'>
   readonly type: Prisma.FieldRef<"Document", 'DocumentType'>
-  readonly fileName: Prisma.FieldRef<"Document", 'String'>
   readonly rawText: Prisma.FieldRef<"Document", 'String'>
   readonly createdAt: Prisma.FieldRef<"Document", 'DateTime'>
 }
