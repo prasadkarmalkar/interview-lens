@@ -17,6 +17,7 @@ import {
 import {
   AnswerEvaluation,
   AnswerEvaluationInput,
+  EvaluationResult,
   GapAnalysisResponse,
   GeneratedQuestion,
   PersistedQuestion,
@@ -167,42 +168,80 @@ export class QuestionsService {
   async buildInterviewQuestions(
     sessionId: string,
   ): Promise<PersistedQuestion[]> {
-    const existingQuestionsCount = await this.prisma.question.count({
-      where: { sessionId },
+    // Claim the work atomically. Postgres locks the row for the UPDATE, so if
+    // two requests race, only one sees status = ANALYZING and gets count 1.
+    // A separate "count questions, then generate" check would let both through
+    // during the long Gemini calls below.
+    const claim = await this.prisma.session.updateMany({
+      where: { id: sessionId, status: 'ANALYZING' },
+      data: { status: 'GENERATING' },
     });
 
-    if (existingQuestionsCount > 0) {
+    if (claim.count === 0) {
+      const session = await this.prisma.session.findUnique({
+        where: { id: sessionId },
+        select: { status: true },
+      });
+
+      if (!session) {
+        throw new NotFoundException(`Session with ID ${sessionId} not found.`);
+      }
+
+      if (session.status === 'GENERATING') {
+        throw new ConflictException(
+          `Questions are already being generated for session ID ${sessionId}.`,
+        );
+      }
+
       throw new ConflictException(
         `Questions have already been generated for session ID ${sessionId}.`,
       );
     }
 
-    const { chunks, jobDescription } =
-      await this.getRelavantResumeChunks(sessionId);
-    const gapAnalysis = await this.getGapAnalysis(jobDescription, chunks);
-    const questions = await this.getQuestions(gapAnalysis, jobDescription);
+    try {
+      const { chunks, jobDescription } =
+        await this.getRelavantResumeChunks(sessionId);
+      const gapAnalysis = await this.getGapAnalysis(jobDescription, chunks);
+      const questions = await this.getQuestions(gapAnalysis, jobDescription);
 
-    const [createdQuestions] = await this.prisma.$transaction([
-      this.prisma.question.createManyAndReturn({
-        data: questions.map((q, index) => ({
-          text: q.question,
-          sessionId,
-          category: q.category,
-          difficulty: q.difficulty,
-          orderIndex: index,
-        })),
-      }),
-      this.prisma.session.update({
-        where: {
-          id: sessionId,
-        },
-        data: {
-          status: 'READY',
-        },
-      }),
-    ]);
+      const [createdQuestions] = await this.prisma.$transaction([
+        this.prisma.question.createManyAndReturn({
+          data: questions.map((q, index) => ({
+            text: q.question,
+            sessionId,
+            category: q.category,
+            difficulty: q.difficulty,
+            orderIndex: index,
+          })),
+        }),
+        this.prisma.session.update({
+          where: { id: sessionId },
+          data: { status: 'READY' },
+        }),
+      ]);
 
-    return createdQuestions
+      return this.toPersistedQuestions(createdQuestions);
+    } catch (error) {
+      // Release the claim so the user can retry. The status condition makes
+      // sure we only undo our own GENERATING state.
+      await this.prisma.session.updateMany({
+        where: { id: sessionId, status: 'GENERATING' },
+        data: { status: 'ANALYZING' },
+      });
+      throw error;
+    }
+  }
+
+  private toPersistedQuestions(
+    questions: {
+      id: string;
+      text: string;
+      category: QuestionCategory;
+      difficulty: QuestionDifficulty;
+      orderIndex: number;
+    }[],
+  ): PersistedQuestion[] {
+    return [...questions]
       .sort((a, b) => a.orderIndex - b.orderIndex)
       .map((q) => ({
         id: q.id,
@@ -354,15 +393,7 @@ export class QuestionsService {
     return evaluations as AnswerEvaluation[];
   }
 
-  async evaluateAnswers(sessionId: string): Promise<
-    {
-      questionId: string;
-      score: number;
-      whatWentWell: string;
-      improvements: string;
-      sampleAnswer: string;
-    }[]
-  > {
+  async evaluateAnswers(sessionId: string): Promise<EvaluationResult[]> {
     const session = await this.prisma.session.findUnique({
       where: { id: sessionId },
       include: { documents: true, questions: true },
@@ -373,17 +404,11 @@ export class QuestionsService {
     }
 
     if (session.status === 'COMPLETED') {
-      return session.questions
-        .filter((q) => q.score !== null)
-        .map((q) => ({
-          questionId: q.id,
-          score: q.score as number,
-          whatWentWell: q.whatWentWell ?? '',
-          improvements: q.improvements ?? '',
-          sampleAnswer: q.sampleAnswer ?? '',
-        }));
+      return this.toEvaluationResults(session.questions);
     }
 
+    // Validate before claiming, so these early exits can never leave the
+    // session stuck in EVALUATING.
     const jobDescriptionDoc = session.documents.find(
       (doc) => doc.type === 'JOB_DESCRIPTION',
     );
@@ -404,37 +429,94 @@ export class QuestionsService {
       return [];
     }
 
-    const evaluations = await this.getBatchAnswerEvaluations(
-      answeredQuestions.map((q) => ({
-        question: q.text,
-        answerText: q.answerText,
-      })),
-      jobDescription,
-    );
+    // Same atomic claim as in buildInterviewQuestions.
+    const claim = await this.prisma.session.updateMany({
+      where: { id: sessionId, status: { in: ['READY', 'INTERVIEWING'] } },
+      data: { status: 'EVALUATING' },
+    });
 
-    const validEvaluations = answeredQuestions.map((question, index) => ({
-      questionId: question.id,
-      ...evaluations[index],
-    }));
-
-    await this.prisma.$transaction([
-      ...validEvaluations.map((evalResult) =>
-        this.prisma.question.update({
-          where: { id: evalResult.questionId, sessionId },
-          data: {
-            score: evalResult.score,
-            whatWentWell: evalResult.whatWentWell,
-            improvements: evalResult.improvements,
-            sampleAnswer: evalResult.sampleAnswer,
-          },
-        }),
-      ),
-      this.prisma.session.update({
+    if (claim.count === 0) {
+      const current = await this.prisma.session.findUnique({
         where: { id: sessionId },
-        data: { status: 'COMPLETED' },
-      }),
-    ]);
+        include: { questions: true },
+      });
 
-    return validEvaluations;
+      // Another request finished evaluating between our read and our claim:
+      // return its results instead of failing.
+      if (current?.status === 'COMPLETED') {
+        return this.toEvaluationResults(current.questions);
+      }
+
+      if (current?.status === 'EVALUATING') {
+        throw new ConflictException(
+          `Answers are already being evaluated for session ID ${sessionId}.`,
+        );
+      }
+
+      throw new ConflictException(
+        `Session ID ${sessionId} is not ready for evaluation.`,
+      );
+    }
+
+    try {
+      const evaluations = await this.getBatchAnswerEvaluations(
+        answeredQuestions.map((q) => ({
+          question: q.text,
+          answerText: q.answerText,
+        })),
+        jobDescription,
+      );
+
+      const validEvaluations = answeredQuestions.map((question, index) => ({
+        questionId: question.id,
+        ...evaluations[index],
+      }));
+
+      await this.prisma.$transaction([
+        ...validEvaluations.map((evalResult) =>
+          this.prisma.question.update({
+            where: { id: evalResult.questionId, sessionId },
+            data: {
+              score: evalResult.score,
+              whatWentWell: evalResult.whatWentWell,
+              improvements: evalResult.improvements,
+              sampleAnswer: evalResult.sampleAnswer,
+            },
+          }),
+        ),
+        this.prisma.session.update({
+          where: { id: sessionId },
+          data: { status: 'COMPLETED' },
+        }),
+      ]);
+
+      return validEvaluations;
+    } catch (error) {
+      await this.prisma.session.updateMany({
+        where: { id: sessionId, status: 'EVALUATING' },
+        data: { status: 'READY' },
+      });
+      throw error;
+    }
+  }
+
+  private toEvaluationResults(
+    questions: {
+      id: string;
+      score: number | null;
+      whatWentWell: string | null;
+      improvements: string | null;
+      sampleAnswer: string | null;
+    }[],
+  ): EvaluationResult[] {
+    return questions
+      .filter((q): q is typeof q & { score: number } => q.score !== null)
+      .map((q) => ({
+        questionId: q.id,
+        score: q.score,
+        whatWentWell: q.whatWentWell ?? '',
+        improvements: q.improvements ?? '',
+        sampleAnswer: q.sampleAnswer ?? '',
+      }));
   }
 }

@@ -4,11 +4,14 @@ import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import {
+  baseApi,
   useGenerateQuestionsMutation,
-  useGetQuestionsQuery,
+  useGetResultsQuery,
 } from '@/lib/redux/services/apiSlice';
 import { QuestionsByCategory } from '@/components/QuestionsByCategory';
 import { Button } from '@/components/ui/button';
+
+const GENERATION_POLL_MS = 3000;
 
 type SessionProps = {
   params: Promise<{ sessionId: string }>;
@@ -23,9 +26,9 @@ const Session = ({ params }: SessionProps) => {
   const hasTriggeredRef = useRef(false);
 
   const triggerGenerate = useCallback(() => {
-    // A 409 here means questions already exist (page revisit, or Strict Mode's
-    // dev-only double-invoke of this effect) — the getQuestions fallback below
-    // self-heals that case, so the ref-guard alone doesn't need to survive it.
+    // A 409 means another request already claimed generation for this session
+    // (a page refresh mid-generation, a revisit, or a second tab). Instead of
+    // generating again, fall back to reading the session's state below.
     generateQuestions(sessionId)
       .unwrap()
       .catch((err) => {
@@ -41,14 +44,41 @@ const Session = ({ params }: SessionProps) => {
     triggerGenerate();
   }, [sessionId, triggerGenerate]);
 
-  const fallbackState = useGetQuestionsQuery(sessionId, {
+  // Read the cached status first so the query below can keep polling while
+  // the other request is still GENERATING, and stop once it finishes.
+  const { data: cachedFallback } = baseApi.endpoints.getResults.useQueryState(sessionId, {
     skip: !shouldFallback,
   });
+  const fallbackState = useGetResultsQuery(sessionId, {
+    skip: !shouldFallback,
+    pollingInterval: cachedFallback?.status === 'GENERATING' ? GENERATION_POLL_MS : 0,
+  });
 
-  const isLoading = generateState.isLoading || (shouldFallback && fallbackState.isLoading);
-  const isSuccess = shouldFallback ? fallbackState.isSuccess : generateState.isSuccess;
-  const hasError = shouldFallback ? fallbackState.isError : generateState.isError && !shouldFallback;
-  const questions = shouldFallback ? fallbackState.data : generateState.data;
+  const fallbackStatus = fallbackState.data?.status;
+  const isWaitingForOtherRequest = shouldFallback && fallbackStatus === 'GENERATING';
+  // The other request failed and released its claim, so nothing is generating.
+  const otherRequestFailed = shouldFallback && fallbackStatus === 'ANALYZING';
+
+  const handleRetry = () => {
+    if (shouldFallback && !otherRequestFailed) {
+      fallbackState.refetch();
+      return;
+    }
+    setShouldFallback(false);
+    triggerGenerate();
+  };
+
+  const isLoading =
+    generateState.isLoading ||
+    (shouldFallback && fallbackState.isLoading) ||
+    isWaitingForOtherRequest;
+  const isSuccess = shouldFallback
+    ? fallbackState.isSuccess && !isWaitingForOtherRequest && !otherRequestFailed
+    : generateState.isSuccess;
+  const hasError = shouldFallback
+    ? fallbackState.isError || otherRequestFailed
+    : generateState.isError;
+  const questions = shouldFallback ? fallbackState.data?.questions : generateState.data;
 
   return (
     <main className="flex min-h-screen flex-col items-center gap-8 p-8">
@@ -58,7 +88,7 @@ const Session = ({ params }: SessionProps) => {
         <div className="flex flex-col items-center gap-3 text-muted-foreground">
           <Loader2 className="size-6 animate-spin" />
           <p className="text-sm">
-            {shouldFallback
+            {shouldFallback && !isWaitingForOtherRequest
               ? 'Loading your questions...'
               : 'Analysing your documents and generating questions...'}
           </p>
@@ -68,10 +98,7 @@ const Session = ({ params }: SessionProps) => {
       {!isLoading && hasError && (
         <div className="flex flex-col items-center gap-3">
           <p className="text-sm text-destructive">Something went wrong! Please try again.</p>
-          <Button
-            variant="outline"
-            onClick={shouldFallback ? () => fallbackState.refetch() : triggerGenerate}
-          >
+          <Button variant="outline" onClick={handleRetry}>
             Retry
           </Button>
         </div>

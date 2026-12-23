@@ -3,8 +3,10 @@ import type { Question } from "./question";
 export type SessionStatus =
   | "UPLOADING"
   | "ANALYZING"
+  | "GENERATING"
   | "READY"
   | "INTERVIEWING"
+  | "EVALUATING"
   | "COMPLETED";
 
 export type QuestionResult = Question & {

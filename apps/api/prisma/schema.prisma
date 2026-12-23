@@ -18,8 +18,10 @@ datasource db {
 enum SessionStatus {
   UPLOADING
   ANALYZING
+  GENERATING
   READY
   INTERVIEWING
+  EVALUATING
   COMPLETED
 }
 

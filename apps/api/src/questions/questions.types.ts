@@ -29,6 +29,10 @@ export interface AnswerEvaluation {
   sampleAnswer: string;
 }
 
+export interface EvaluationResult extends AnswerEvaluation {
+  questionId: string;
+}
+
 export interface AnswerEvaluationInput {
   question: string;
   answerText: string;
