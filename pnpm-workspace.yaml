@@ -1,6 +1,14 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# One version for tools and libraries used by several packages.
+# Packages reference these with "catalog:" instead of a version range.
+catalog:
+  '@types/node': ^24.0.0
+  eslint: ^9.18.0
+  typescript: ^5.9.3
+  zod: ^4.4.3
 overrides:
   '@hookform/resolvers>zod': '^4.4.3'
 allowBuilds:
