@@ -2,7 +2,6 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { EmbeddingService } from 'src/embedding/embedding.service';
@@ -10,10 +9,17 @@ import { GeminiService } from 'src/gemini/gemini.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
   BEHAVIORAL_QUESTION_COUNT,
+  GENERATED_QUESTIONS_MAX,
+  GENERATED_QUESTIONS_MIN,
   ROLE_SPECIFIC_QUESTION_COUNT_MAX,
   ROLE_SPECIFIC_QUESTION_COUNT_MIN,
   TECHNICAL_QUESTION_COUNT,
 } from './questions.constants';
+import {
+  answerEvaluationsSchema,
+  gapAnalysisSchema,
+  generatedQuestionsSchema,
+} from './questions.schemas';
 import {
   AnswerEvaluation,
   AnswerEvaluationInput,
@@ -71,14 +77,11 @@ export class QuestionsService {
     jobDescription: string,
     chunks: string[],
   ): Promise<GapAnalysisResponse> {
+    // The output format comes from gapAnalysisSchema (see generateJson), so the
+    // prompt only describes the task.
     const gapAnalysisPrompt = `
         # You are an expert career coach.
-        ## Analyze the following resume chunks in relation to the job description provided. Identify any gaps in skills and give a valid raw JSON response with the following structure:
-        {
-          "requiredSkills": ["list of required skills from the job description"],
-          "candidateStrengths": ["list of strengths from the resume chunks"],
-          "skillGaps": ["list of skills that are missing or need improvement based on the job description"]
-        }
+        ## Analyze the following resume chunks in relation to the job description provided. List the skills the job requires, the candidate's matching strengths, and the skills that are missing or need improvement.
 
         ## Job Description:
         ${jobDescription}
@@ -87,24 +90,11 @@ export class QuestionsService {
         ${chunks.join('\n\n')}
       `;
 
-    const gapAnalysisResponse =
-      await this.geminiService.generate(gapAnalysisPrompt);
-
-    const cleanedResponse = gapAnalysisResponse
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/```\s*$/, '')
-      .trim();
-
-    try {
-      const gapAnalysisJson = JSON.parse(
-        cleanedResponse,
-      ) as GapAnalysisResponse;
-      return gapAnalysisJson;
-    } catch {
-      throw new InternalServerErrorException(
-        `Failed to parse gap analysis response: ${gapAnalysisResponse}.`,
-      );
-    }
+    return this.geminiService.generateJson(
+      gapAnalysisPrompt,
+      gapAnalysisSchema,
+      'gap analysis',
+    );
   }
 
   async getQuestions(
@@ -114,20 +104,7 @@ export class QuestionsService {
     const questionsPrompt = `
       # You are an expert career coach.
       ## Based on the following gap analysis and job description, generate a list of interview questions that will help the candidate address their skill gaps.
-      Provide the questions around ${
-        TECHNICAL_QUESTION_COUNT +
-        BEHAVIORAL_QUESTION_COUNT +
-        ROLE_SPECIFIC_QUESTION_COUNT_MIN
-      }-${
-        TECHNICAL_QUESTION_COUNT +
-        BEHAVIORAL_QUESTION_COUNT +
-        ROLE_SPECIFIC_QUESTION_COUNT_MAX
-      } where ${TECHNICAL_QUESTION_COUNT} TECHNICAL, ${BEHAVIORAL_QUESTION_COUNT} BEHAVIORAL, and ${ROLE_SPECIFIC_QUESTION_COUNT_MIN}-${ROLE_SPECIFIC_QUESTION_COUNT_MAX} ROLE_SPECIFIC questions with below JSON structure:
-        {
-          "question": "The interview question",
-          "category": "${Object.values(QuestionCategory).join(' | ')}",
-          "difficulty": "${Object.values(QuestionDifficulty).join(' | ')}"  
-        }
+      Provide ${GENERATED_QUESTIONS_MIN}-${GENERATED_QUESTIONS_MAX} questions: ${TECHNICAL_QUESTION_COUNT} TECHNICAL, ${BEHAVIORAL_QUESTION_COUNT} BEHAVIORAL, and ${ROLE_SPECIFIC_QUESTION_COUNT_MIN}-${ROLE_SPECIFIC_QUESTION_COUNT_MAX} ROLE_SPECIFIC, with a mix of difficulties.
 
       ## Gap Analysis:
       ### Required Skills:
@@ -141,28 +118,13 @@ export class QuestionsService {
 
       ## Job Description:
       ${jobDescription}
-
-
-      # Strictly provide the output in valid JSON format without any additional text or explanation.
     `;
 
-    const questionsResponse =
-      await this.geminiService.generate(questionsPrompt);
-
-    const cleanedQuestionsResponse = questionsResponse
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/```\s*$/, '')
-      .trim();
-    try {
-      const generatedQuestions = JSON.parse(
-        cleanedQuestionsResponse,
-      ) as GeneratedQuestion[];
-      return generatedQuestions;
-    } catch {
-      throw new InternalServerErrorException(
-        `Failed to parse generated questions response: ${questionsResponse}.`,
-      );
-    }
+    return this.geminiService.generateJson(
+      questionsPrompt,
+      generatedQuestionsSchema,
+      'question generation',
+    );
   }
 
   async buildInterviewQuestions(
@@ -353,44 +315,17 @@ export class QuestionsService {
         )
         .join('\n')}
 
-      # Strictly provide the output as a single valid JSON array with exactly ${items.length} objects, one per question-answer pair above, in the SAME ORDER (the object at array index 0 corresponds to Q1, index 1 to Q2, and so on). Do not include the question text or any identifier in each object — rely only on array order. Each object must have this structure:
-      {
-        "score": number,
-        "whatWentWell": "Feedback on what went well",
-        "improvements": "Feedback on areas for improvement",
-        "sampleAnswer": "An ideal sample answer"
-      }
-      Do not include any additional text or explanation outside the JSON array.
+      # Return exactly ${items.length} evaluations, one per question-answer pair above, in the SAME ORDER: the evaluation at index 0 is for Q1, index 1 for Q2, and so on.
     `;
 
-    const evaluationResponse =
-      await this.geminiService.generate(evaluationPrompt);
-
-    const cleanedEvaluationResponse = evaluationResponse
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/```\s*$/, '')
-      .trim();
-
-    let evaluations: unknown;
-    try {
-      evaluations = JSON.parse(cleanedEvaluationResponse);
-    } catch {
-      throw new InternalServerErrorException(
-        `Failed to parse answer evaluation response: ${evaluationResponse}.`,
-      );
-    }
-
-    if (!Array.isArray(evaluations) || evaluations.length !== items.length) {
-      throw new InternalServerErrorException(
-        `Expected ${items.length} answer evaluations but received ${
-          Array.isArray(evaluations)
-            ? evaluations.length
-            : 'a non-array response'
-        }: ${evaluationResponse}.`,
-      );
-    }
-
-    return evaluations as AnswerEvaluation[];
+    // The schema also enforces the count, so a reply with a missing or extra
+    // evaluation fails validation instead of shifting scores onto the wrong
+    // questions.
+    return this.geminiService.generateJson(
+      evaluationPrompt,
+      answerEvaluationsSchema(items.length),
+      'answer evaluation',
+    );
   }
 
   async evaluateAnswers(sessionId: string): Promise<EvaluationResult[]> {

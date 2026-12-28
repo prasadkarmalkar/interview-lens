@@ -2,3 +2,14 @@ export const TECHNICAL_QUESTION_COUNT = 5;
 export const BEHAVIORAL_QUESTION_COUNT = 5;
 export const ROLE_SPECIFIC_QUESTION_COUNT_MIN = 3;
 export const ROLE_SPECIFIC_QUESTION_COUNT_MAX = 5;
+
+// Total number of questions to generate. Sent to Gemini as minItems/maxItems
+// and checked again when the reply is validated.
+export const GENERATED_QUESTIONS_MIN =
+  TECHNICAL_QUESTION_COUNT +
+  BEHAVIORAL_QUESTION_COUNT +
+  ROLE_SPECIFIC_QUESTION_COUNT_MIN;
+export const GENERATED_QUESTIONS_MAX =
+  TECHNICAL_QUESTION_COUNT +
+  BEHAVIORAL_QUESTION_COUNT +
+  ROLE_SPECIFIC_QUESTION_COUNT_MAX;

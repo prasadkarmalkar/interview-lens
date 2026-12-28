@@ -4,29 +4,23 @@ import {
   SessionStatus,
 } from 'src/generated/prisma/enums';
 
+import type { z } from 'zod';
+import type {
+  answerEvaluationSchema,
+  gapAnalysisSchema,
+  generatedQuestionSchema,
+} from './questions.schemas';
+
 export { QuestionCategory, QuestionDifficulty, SessionStatus };
 
-export interface GapAnalysisResponse {
-  requiredSkills: string[];
-  candidateStrengths: string[];
-  skillGaps: string[];
-}
-
-export interface GeneratedQuestion {
-  question: string;
-  category: QuestionCategory;
-  difficulty: QuestionDifficulty;
-}
+// Derived from the zod schemas so the types and the runtime validation of
+// Gemini's output can never drift apart.
+export type GapAnalysisResponse = z.infer<typeof gapAnalysisSchema>;
+export type GeneratedQuestion = z.infer<typeof generatedQuestionSchema>;
+export type AnswerEvaluation = z.infer<typeof answerEvaluationSchema>;
 
 export interface PersistedQuestion extends GeneratedQuestion {
   id: string;
-}
-
-export interface AnswerEvaluation {
-  score: number;
-  whatWentWell: string;
-  improvements: string;
-  sampleAnswer: string;
 }
 
 export interface EvaluationResult extends AnswerEvaluation {

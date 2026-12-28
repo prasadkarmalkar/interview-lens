@@ -1,4 +1,5 @@
-import { ApiError, GoogleGenAI } from '@google/genai';
+import { ApiError, GenerateContentConfig, GoogleGenAI } from '@google/genai';
+import { z } from 'zod';
 import {
   Injectable,
   InternalServerErrorException,
@@ -20,7 +21,60 @@ export class GeminiService {
     });
   }
 
-  async generate(prompt: string): Promise<string> {
+  /**
+   * Ask Gemini for JSON that matches `schema`, and validate the reply.
+   *
+   * The schema is used twice:
+   * 1. Converted to JSON Schema and sent as `responseJsonSchema`, so Gemini's
+   *    structured output mode generates JSON of that shape (no code fences).
+   * 2. Used with zod to validate the parsed reply, because the model can
+   *    still return values the schema forbids (e.g. a score of 12).
+   *
+   * `label` names the call in logs and error messages, e.g. "gap analysis".
+   */
+  async generateJson<T>(
+    prompt: string,
+    schema: z.ZodType<T>,
+    label: string,
+  ): Promise<T> {
+    // `$schema` isn't in Gemini's documented list of supported keywords.
+    // It's accepted today, but drop it to stay within the documented subset.
+    const jsonSchema = z.toJSONSchema(schema);
+    delete jsonSchema.$schema;
+
+    const raw = await this.generate(prompt, {
+      responseMimeType: 'application/json',
+      responseJsonSchema: jsonSchema,
+    });
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      this.logger.error(`Gemini returned invalid JSON for ${label}: ${raw}`);
+      throw new InternalServerErrorException(
+        `The AI returned an invalid response for ${label}. Please try again.`,
+      );
+    }
+
+    const result = schema.safeParse(parsed);
+    if (!result.success) {
+      // Log the details on the server; never send raw model output to clients.
+      this.logger.error(
+        `Gemini response failed validation for ${label}: ${z.prettifyError(result.error)}\nRaw: ${raw}`,
+      );
+      throw new InternalServerErrorException(
+        `The AI returned an unexpected response for ${label}. Please try again.`,
+      );
+    }
+
+    return result.data;
+  }
+
+  async generate(
+    prompt: string,
+    config?: GenerateContentConfig,
+  ): Promise<string> {
     let attempt = 0;
 
     for (;;) {
@@ -28,6 +82,7 @@ export class GeminiService {
         const response = await this.ai.models.generateContent({
           model: 'gemini-2.5-flash',
           contents: prompt,
+          config,
         });
         return response.text ?? '';
       } catch (error) {
