@@ -2,8 +2,6 @@
 
 A mock interview app. You upload your resume and paste a job description. It works out where you match the job and where you don't, asks you 13 to 15 questions based on that, and then scores your answers out of 10 with feedback and a sample answer for each one.
 
-I started this to get properly comfortable with backend work (NestJS, Postgres, Prisma) and with building on top of an LLM, coming from a mostly React and WordPress background. It's a pnpm monorepo with a Next.js frontend, a NestJS API and Postgres with pgvector. Gemini does the question writing and the scoring.
-
 ## How it works
 
 When you upload, the API pulls the text out of the resume (PDF or plain text) and cuts it into 200-word chunks that overlap by 50 words. Each chunk gets an embedding from `all-MiniLM-L6-v2`, which runs locally inside the API through `@xenova/transformers`, so there's no separate embedding service to pay for. The vectors go into Postgres using pgvector.
