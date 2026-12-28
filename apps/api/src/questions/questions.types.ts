@@ -13,15 +13,20 @@ import type {
 
 export { QuestionCategory, QuestionDifficulty, SessionStatus };
 
-// Derived from the zod schemas so the types and the runtime validation of
-// Gemini's output can never drift apart.
+// The API contract (what the web app receives and sends) lives in the shared
+// package. Re-exported here so the questions module imports from one place.
+export type {
+  Question,
+  QuestionResult,
+  SessionResults,
+  SubmitAnswers,
+} from '@interview-lens/shared';
+
+// Internal to the API: shapes of Gemini's replies, derived from the zod
+// schemas so the types and the runtime validation can never drift apart.
 export type GapAnalysisResponse = z.infer<typeof gapAnalysisSchema>;
 export type GeneratedQuestion = z.infer<typeof generatedQuestionSchema>;
 export type AnswerEvaluation = z.infer<typeof answerEvaluationSchema>;
-
-export interface PersistedQuestion extends GeneratedQuestion {
-  id: string;
-}
 
 export interface EvaluationResult extends AnswerEvaluation {
   questionId: string;
@@ -30,18 +35,4 @@ export interface EvaluationResult extends AnswerEvaluation {
 export interface AnswerEvaluationInput {
   question: string;
   answerText: string;
-}
-
-export interface QuestionResult extends PersistedQuestion {
-  answerText: string | null;
-  score: number | null;
-  whatWentWell: string | null;
-  improvements: string | null;
-  sampleAnswer: string | null;
-}
-
-export interface SessionResults {
-  status: SessionStatus;
-  questions: QuestionResult[];
-  overallScore: number;
 }

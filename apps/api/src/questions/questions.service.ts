@@ -26,10 +26,11 @@ import {
   EvaluationResult,
   GapAnalysisResponse,
   GeneratedQuestion,
-  PersistedQuestion,
+  Question,
   QuestionCategory,
   QuestionDifficulty,
   SessionResults,
+  SubmitAnswers,
 } from './questions.types';
 
 @Injectable()
@@ -127,9 +128,7 @@ export class QuestionsService {
     );
   }
 
-  async buildInterviewQuestions(
-    sessionId: string,
-  ): Promise<PersistedQuestion[]> {
+  async buildInterviewQuestions(sessionId: string): Promise<Question[]> {
     // Claim the work atomically. Postgres locks the row for the UPDATE, so if
     // two requests race, only one sees status = ANALYZING and gets count 1.
     // A separate "count questions, then generate" check would let both through
@@ -182,7 +181,7 @@ export class QuestionsService {
         }),
       ]);
 
-      return this.toPersistedQuestions(createdQuestions);
+      return this.toQuestions(createdQuestions);
     } catch (error) {
       // Release the claim so the user can retry. The status condition makes
       // sure we only undo our own GENERATING state.
@@ -194,7 +193,7 @@ export class QuestionsService {
     }
   }
 
-  private toPersistedQuestions(
+  private toQuestions(
     questions: {
       id: string;
       text: string;
@@ -202,7 +201,7 @@ export class QuestionsService {
       difficulty: QuestionDifficulty;
       orderIndex: number;
     }[],
-  ): PersistedQuestion[] {
+  ): Question[] {
     return [...questions]
       .sort((a, b) => a.orderIndex - b.orderIndex)
       .map((q) => ({
@@ -213,9 +212,7 @@ export class QuestionsService {
       }));
   }
 
-  async getQuestionsBySessionId(
-    sessionId: string,
-  ): Promise<PersistedQuestion[]> {
+  async getQuestionsBySessionId(sessionId: string): Promise<Question[]> {
     const session = await this.prisma.session.findUnique({
       where: { id: sessionId },
     });
@@ -280,10 +277,7 @@ export class QuestionsService {
     };
   }
 
-  async addAnswers(
-    sessionId: string,
-    answers: { questionId: string; answerText: string }[],
-  ) {
+  async addAnswers(sessionId: string, answers: SubmitAnswers) {
     await this.prisma.$transaction(
       answers.map((answer) =>
         this.prisma.question.update({

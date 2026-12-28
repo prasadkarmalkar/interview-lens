@@ -7,11 +7,8 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
+import { jobDescriptionSchema } from '@interview-lens/shared';
 import { UploadService } from './upload.service';
-import {
-  JOB_DESCRIPTION_MAX_LENGTH,
-  JOB_DESCRIPTION_MIN_LENGTH,
-} from './upload.constants';
 
 @Controller('upload')
 export class UploadController {
@@ -21,27 +18,19 @@ export class UploadController {
   @UseInterceptors(FileFieldsInterceptor([{ name: 'resume', maxCount: 1 }]))
   async uploadFiles(
     @UploadedFiles() files: { resume?: Express.Multer.File[] },
-    @Body('jobDescription') jobDescription: string,
+    @Body('jobDescription') jobDescription: unknown,
   ) {
+    // Same schema as the web upload form, so both sides apply the same rules.
+    const parsedJd = jobDescriptionSchema.safeParse(jobDescription);
+    if (!parsedJd.success) {
+      throw new BadRequestException(parsedJd.error.issues[0].message);
+    }
+
     const resumeFile = files.resume?.[0];
-    const trimmedJd = jobDescription?.trim() ?? '';
-    if (!trimmedJd) {
-      throw new BadRequestException('Job description text is required.');
-    }
-    if (trimmedJd.length < JOB_DESCRIPTION_MIN_LENGTH) {
-      throw new BadRequestException(
-        `Job description must be at least ${JOB_DESCRIPTION_MIN_LENGTH} characters long.`,
-      );
-    }
-    if (trimmedJd.length > JOB_DESCRIPTION_MAX_LENGTH) {
-      throw new BadRequestException(
-        `Job description must be at most ${JOB_DESCRIPTION_MAX_LENGTH} characters long.`,
-      );
-    }
     if (!resumeFile) {
       throw new BadRequestException('Resume file is required.');
     }
 
-    return this.uploadService.createSession(jobDescription, resumeFile);
+    return this.uploadService.createSession(parsedJd.data, resumeFile);
   }
 }

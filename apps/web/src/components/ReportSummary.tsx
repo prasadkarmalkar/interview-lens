@@ -2,7 +2,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { categoryLabels } from '@/components/QuestionBadges';
 import { CATEGORY_ORDER, groupQuestionsByCategory } from '@/lib/groupQuestionsByCategory';
 import { cn } from '@/lib/utils';
-import type { QuestionResult } from '@/types/results';
+import type { QuestionResult } from '@interview-lens/shared';
 
 const getScoreColor = (score: number) => {
   if (score >= 8) return 'text-green-600 dark:text-green-400';

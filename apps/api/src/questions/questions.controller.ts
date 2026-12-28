@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import { submitAnswersSchema } from '@interview-lens/shared';
 import { QuestionsService } from './questions.service';
 
 @Controller('sessions')
@@ -18,9 +27,15 @@ export class QuestionsController {
   @Patch(':sessionId/answers')
   async submitAnswers(
     @Param('sessionId') sessionId: string,
-    @Body() answers: { questionId: string; answerText: string }[],
+    @Body() body: unknown,
   ) {
-    return this.questionsService.addAnswers(sessionId, answers);
+    const parsed = submitAnswersSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(
+        `Invalid answers: ${parsed.error.issues[0].message}`,
+      );
+    }
+    return this.questionsService.addAnswers(sessionId, parsed.data);
   }
 
   @Post(':sessionId/evaluate')

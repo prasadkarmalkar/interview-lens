@@ -1,0 +1,20 @@
+{
+  // Compiled to CommonJS + .d.ts so both apps can use it:
+  // - api (NestJS) runs CommonJS and resolves packages with "nodenext"
+  // - web (Next.js) bundles it like any other package in node_modules
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "strict": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src"]
+}

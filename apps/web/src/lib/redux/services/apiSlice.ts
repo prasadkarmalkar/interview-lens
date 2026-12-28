@@ -1,6 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { Question } from "@/types/question";
-import { SessionResults } from "@/types/results";
+import type { Question, SessionResults, SubmitAnswers } from "@interview-lens/shared";
 
 export const baseApi = createApi({
   reducerPath: "api",
@@ -28,7 +27,7 @@ export const baseApi = createApi({
     }),
     submitAnswers: build.mutation<
       void,
-      { sessionId: string; answers: { questionId: string; answerText: string }[] }
+      { sessionId: string; answers: SubmitAnswers }
     >({
       query: ({ sessionId, answers }) => ({
         url: `/sessions/${sessionId}/answers`,

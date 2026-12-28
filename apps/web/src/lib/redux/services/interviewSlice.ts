@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Question } from '@/types/question';
+import type { Question } from '@interview-lens/shared';
 import type { RootState } from '@/lib/redux/store';
 
 enum interviewStatus {

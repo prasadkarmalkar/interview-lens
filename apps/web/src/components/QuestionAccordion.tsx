@@ -6,7 +6,7 @@ import {
 } from '@/components/ui/accordion';
 import { categoryLabels, ScoreBadge } from '@/components/QuestionBadges';
 import { CATEGORY_ORDER, groupQuestionsByCategory } from '@/lib/groupQuestionsByCategory';
-import type { QuestionResult } from '@/types/results';
+import type { QuestionResult } from '@interview-lens/shared';
 
 type QuestionAccordionProps = {
   questions: QuestionResult[];

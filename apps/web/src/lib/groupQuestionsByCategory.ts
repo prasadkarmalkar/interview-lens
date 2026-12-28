@@ -1,4 +1,4 @@
-import type { QuestionCategory } from '@/types/question';
+import type { QuestionCategory } from '@interview-lens/shared';
 
 export const CATEGORY_ORDER: QuestionCategory[] = ['TECHNICAL', 'BEHAVIORAL', 'ROLE_SPECIFIC'];
 

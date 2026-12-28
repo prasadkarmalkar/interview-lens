@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { categoryLabels, DifficultyBadge } from '@/components/QuestionBadges';
 import { CATEGORY_ORDER, groupQuestionsByCategory } from '@/lib/groupQuestionsByCategory';
-import type { Question } from '@/types/question';
+import type { Question } from '@interview-lens/shared';
 
 type QuestionsByCategoryProps = {
   questions: Question[];

@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import type { QuestionCategory, QuestionDifficulty } from '@/types/question';
+import type { QuestionCategory, QuestionDifficulty } from '@interview-lens/shared';
 
 export const categoryLabels: Record<QuestionCategory, string> = {
   TECHNICAL: 'Technical',

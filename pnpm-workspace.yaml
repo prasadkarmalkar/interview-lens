@@ -1,5 +1,6 @@
 packages:
   - 'apps/*'
+  - 'packages/*'
 overrides:
   '@hookform/resolvers>zod': '^4.4.3'
 allowBuilds:
