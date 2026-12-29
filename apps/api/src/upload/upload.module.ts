@@ -4,7 +4,7 @@ import { UploadService } from './upload.service';
 import { MulterModule } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { DocumentService } from './document.service';
-import { EmbeddingModule } from 'src/embedding/embedding.module';
+import { EmbeddingModule } from '../embedding/embedding.module';
 @Module({
   imports: [
     MulterModule.register({

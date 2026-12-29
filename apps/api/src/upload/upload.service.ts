@@ -1,6 +1,6 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { DocumentType, SessionStatus } from 'src/generated/prisma/enums';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { DocumentType, SessionStatus } from '../generated/prisma/enums';
+import { PrismaService } from '../prisma/prisma.service';
 import { DocumentService } from './document.service';
 import { ChunkingService } from '../embedding/chunking.service';
 import { EmbeddingService } from '../embedding/embedding.service';

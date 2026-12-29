@@ -13,7 +13,7 @@ import type {
   QuestionCategory,
   QuestionDifficulty,
   SessionStatus,
-} from 'src/generated/prisma/enums';
+} from '../generated/prisma/enums';
 
 // true only if A and B contain exactly the same members. The [] wrappers stop
 // TypeScript from checking each union member separately.

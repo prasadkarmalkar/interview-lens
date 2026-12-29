@@ -4,9 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { EmbeddingService } from 'src/embedding/embedding.service';
-import { GeminiService } from 'src/gemini/gemini.service';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { EmbeddingService } from '../embedding/embedding.service';
+import { GeminiService } from '../gemini/gemini.service';
+import { PrismaService } from '../prisma/prisma.service';
 import {
   BEHAVIORAL_QUESTION_COUNT,
   GENERATED_QUESTIONS_MAX,

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
   QuestionCategory,
   QuestionDifficulty,
-} from 'src/generated/prisma/enums';
+} from '../generated/prisma/enums';
 import {
   GENERATED_QUESTIONS_MAX,
   GENERATED_QUESTIONS_MIN,

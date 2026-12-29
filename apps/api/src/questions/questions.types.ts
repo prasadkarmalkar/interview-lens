@@ -2,7 +2,7 @@ import {
   QuestionCategory,
   QuestionDifficulty,
   SessionStatus,
-} from 'src/generated/prisma/enums';
+} from '../generated/prisma/enums';
 
 import type { z } from 'zod';
 import type {
