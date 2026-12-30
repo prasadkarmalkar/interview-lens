@@ -11,7 +11,8 @@
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f postgres",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "pnpm build:shared && pnpm -r test",
+    "test:e2e": "pnpm build:shared && pnpm --filter api test:e2e"
   },
   "keywords": [],
   "author": "",

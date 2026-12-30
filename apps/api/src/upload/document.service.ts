@@ -1,8 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { PDFParse } from 'pdf-parse';
 
 @Injectable()
 export class DocumentService {
+  private readonly logger = new Logger(DocumentService.name);
+
   async extractText(file: Express.Multer.File): Promise<string> {
     if (file.mimetype === 'application/pdf') {
       return this.extractFromPdf(file.buffer);
@@ -16,26 +18,31 @@ export class DocumentService {
   }
 
   private async extractFromPdf(buffer: Buffer): Promise<string> {
-    try {
-      const parser = new PDFParse({ data: new Uint8Array(buffer) });
-      const data = await parser.getText();
-      const text = data.text.trim();
-      if (!text || text.length < 50) {
-        throw new BadRequestException(
-          'Could not extract readable text from the PDF. ' +
-            'Make sure it is not a scanned image PDF.',
-        );
-      }
-      await parser.destroy(); // Clean up the parser instance to free resources
+    let parser: PDFParse | undefined;
+    let text: string;
 
-      return text;
+    try {
+      parser = new PDFParse({ data: new Uint8Array(buffer) });
+      const data = await parser.getText();
+      text = data.text.trim();
     } catch (error) {
-      console.log('Error extracting text from PDF:', error);
-      if (error instanceof BadRequestException) throw error;
+      this.logger.warn(`Could not parse PDF: ${String(error)}`);
       throw new BadRequestException(
         'Failed to parse PDF. Please try a different file.',
       );
+    } finally {
+      // Free the parser's resources whether parsing worked or not.
+      await parser?.destroy();
     }
+
+    if (text.length < 50) {
+      throw new BadRequestException(
+        'Could not extract readable text from the PDF. ' +
+          'Make sure it is not a scanned image PDF.',
+      );
+    }
+
+    return text;
   }
 
   sanitizeText(text: string): string {

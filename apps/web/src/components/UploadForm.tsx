@@ -52,7 +52,7 @@ const UploadForm = () => {
         return;
       }
       dispatch(setSessionId(res.sessionId))
-      router.push('session/' + res.sessionId);
+      router.push(`/session/${res.sessionId}`);
     } catch(er) {
       console.log(er);
     }

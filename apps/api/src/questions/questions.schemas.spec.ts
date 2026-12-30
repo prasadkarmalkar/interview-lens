@@ -1,6 +1,8 @@
 import {
   answerEvaluationSchema,
   answerEvaluationsSchema,
+  gapAnalysisSchema,
+  generatedQuestionsSchema,
 } from './questions.schemas';
 
 // One valid evaluation. Each test changes a single field with `...spread`,
@@ -119,6 +121,104 @@ describe('answerEvaluationsSchema', () => {
     const result = answerEvaluationsSchema(2).safeParse([
       validEvaluation,
       { ...validEvaluation, score: 12 },
+    ]);
+
+    expect(result.success).toBe(false);
+  });
+});
+
+describe('gapAnalysisSchema', () => {
+  const validGapAnalysis = {
+    requiredSkills: ['React', 'Node.js'],
+    candidateStrengths: ['React'],
+    skillGaps: ['Node.js'],
+  };
+
+  it('accepts a valid gap analysis', () => {
+    expect(gapAnalysisSchema.safeParse(validGapAnalysis).success).toBe(true);
+  });
+
+  it('accepts empty strengths and gaps', () => {
+    // A candidate can match nothing, or everything.
+    const result = gapAnalysisSchema.safeParse({
+      ...validGapAnalysis,
+      candidateStrengths: [],
+      skillGaps: [],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects an analysis with no required skills', () => {
+    const result = gapAnalysisSchema.safeParse({
+      ...validGapAnalysis,
+      requiredSkills: [],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects blank skill names', () => {
+    const result = gapAnalysisSchema.safeParse({
+      ...validGapAnalysis,
+      skillGaps: ['  '],
+    });
+
+    expect(result.success).toBe(false);
+  });
+});
+
+describe('generatedQuestionsSchema', () => {
+  const question = {
+    question: 'What is a React hook?',
+    category: 'TECHNICAL',
+    difficulty: 'EASY',
+  };
+
+  // Builds a list of `count` copies of the question above.
+  const questions = (count: number) =>
+    Array.from({ length: count }, () => question);
+
+  it('accepts between 13 and 15 questions', () => {
+    expect(generatedQuestionsSchema.safeParse(questions(13)).success).toBe(
+      true,
+    );
+    expect(generatedQuestionsSchema.safeParse(questions(15)).success).toBe(
+      true,
+    );
+  });
+
+  it('rejects too few or too many questions', () => {
+    expect(generatedQuestionsSchema.safeParse(questions(12)).success).toBe(
+      false,
+    );
+    expect(generatedQuestionsSchema.safeParse(questions(16)).success).toBe(
+      false,
+    );
+  });
+
+  it('rejects an unknown category or difficulty', () => {
+    const withBadCategory = [
+      ...questions(12),
+      { ...question, category: 'TRIVIA' },
+    ];
+    const withBadDifficulty = [
+      ...questions(12),
+      { ...question, difficulty: 'EXTREME' },
+    ];
+
+    expect(generatedQuestionsSchema.safeParse(withBadCategory).success).toBe(
+      false,
+    );
+    expect(generatedQuestionsSchema.safeParse(withBadDifficulty).success).toBe(
+      false,
+    );
+  });
+
+  it('rejects a blank question', () => {
+    const result = generatedQuestionsSchema.safeParse([
+      ...questions(12),
+      { ...question, question: '' },
     ]);
 
     expect(result.success).toBe(false);

@@ -103,6 +103,17 @@ pnpm --filter api prisma:studio       # look at the data in the browser
 pnpm --filter api prisma:reset        # wipe the database and re-run migrations
 ```
 
+## Tests
+
+```bash
+pnpm test        # unit tests for the API (Jest) and the web app (Vitest)
+pnpm test:e2e    # API end-to-end tests: real HTTP requests against the Nest app
+```
+
+Neither needs the database, the internet or a Gemini key. The unit tests swap Prisma, the embedding model and Gemini for fakes, and the e2e tests start the real Nest app (routing, validation, upload limits) with only those three faked.
+
+The API tests sit next to the code as `*.spec.ts`, and the e2e tests are in `apps/api/test`. In the web app they're `*.test.ts(x)` files next to the components, using React Testing Library. While working on something, `pnpm --filter api test -- --watch` or `pnpm --filter web test:watch` re-runs the tests on every save.
+
 ## API
 
 Everything is under `/api`.
@@ -124,7 +135,7 @@ The whole flow works locally, but there's still a fair bit to do:
 - The interview page has a hydration error, and the page title is still "Create Next App"
 - No user accounts yet, so you can't see past sessions
 - No rate limiting, and the AI calls run inside the request instead of a background job
-- No tests or CI yet
+- No CI yet, so the tests only run when someone runs them
 - Not deployed anywhere
 
 One thing to know if you run this with a free Gemini key: Google can use what you send on the free tier to improve its products, and resumes are personal data. That's fine for trying it out with your own resume, but anything public would need the paid tier.
